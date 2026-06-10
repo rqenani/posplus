@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POS Pro — Bar · Market · Shërbime · Magazinë · Faturim</title>
+<style>
+:root{
+  --bg:#f5efe3; --panel:#fffdf8; --panel2:#f0e7d6; --line:#e4d8c2;
+  --ink:#3b2f21; --ink2:#94816a; --accent:#c07a3a; --accent-ink:#fff9f0;
+  --ok:#2f9e6e; --bad:#c44f4f; --blue:#3f7fc1;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:15px;background:#fffdf8;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+::placeholder{color:#bdab90}
+
+/* ---- Login ---- */
+#login{position:fixed;inset:0;background:linear-gradient(160deg,#f7f1e4,#eee2cc);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.login-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:34px 30px;width:100%;max-width:380px;box-shadow:0 22px 60px rgba(110,85,50,.25)}
+.login-card .lg{font-size:26px;font-weight:800;text-align:center;margin-bottom:4px}
+.login-card .lg span{color:var(--accent)}
+.login-card .sub{text-align:center;color:var(--ink2);font-size:13.5px;margin-bottom:22px}
+.login-err{color:var(--bad);font-size:13px;text-align:center;min-height:18px;margin-top:8px;font-weight:600}
+.hint{margin-top:14px;font-size:12.5px;color:var(--ink2);text-align:center;background:var(--panel2);border-radius:10px;padding:9px}
+
+/* ---- Top bar ---- */
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;font-size:17px;letter-spacing:.5px;margin-right:6px;white-space:nowrap}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+nav button{background:transparent;color:var(--ink2);padding:8px 12px;border-radius:10px;font-size:13.5px;font-weight:600;border:1px solid transparent}
+nav button.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(192,122,58,.35)}
+nav button:not(.active):hover{background:var(--panel2);color:var(--ink)}
+.uchip{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:999px;padding:6px 6px 6px 14px;font-size:13px;font-weight:700}
+.uchip small{display:block;font-weight:500;color:var(--ink2);font-size:11px}
+.uchip button{background:var(--bad);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+.company-switch{width:auto;min-width:180px;padding:7px 10px;border-radius:999px;background:var(--panel);font-size:13px;font-weight:700}
+
+/* ---- Layout ---- */
+main{flex:1;display:flex;overflow:hidden}
+.pos-left{flex:1.6;display:flex;flex-direction:column;overflow:hidden;padding:12px}
+.pos-right{flex:1;min-width:330px;max-width:430px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.full{flex:1;overflow:auto;padding:16px}
+
+/* ---- Chips & grid ---- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;flex-shrink:0}
+.chips button{background:var(--panel);color:var(--ink2);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.chips button.active{background:var(--ink);color:#fff8ec;border-color:var(--ink)}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start;padding-bottom:10px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:96px;transition:transform .06s;box-shadow:0 2px 6px rgba(120,95,60,.10)}
+.pcard:active{transform:scale(.96)}
+.pcard .nm{font-weight:700;font-size:14.5px;line-height:1.25}
+.pcard .pr{color:var(--accent);font-weight:800;font-size:15px;margin-top:auto}
+.pcard .st{font-size:11.5px;color:var(--ink2)}
+.pcard .st.low{color:var(--bad)}
+.pcard.out{opacity:.38}
+
+/* ---- Cart ---- */
+.cart-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cart-head h2{font-size:15px;font-weight:700}
+.cart-head .clr{background:transparent;color:var(--bad);font-size:13px;font-weight:600}
+.cart-items{flex:1;overflow-y:auto;padding:8px 12px}
+.citem{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px dashed var(--line)}
+.citem .cn{flex:1;font-size:14px;font-weight:600;line-height:1.25}
+.citem .cn small{display:block;color:var(--ink2);font-weight:400;font-size:12px}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button{width:30px;height:30px;border-radius:8px;background:var(--panel2);color:var(--ink);font-size:17px;font-weight:700}
+.qty span{min-width:30px;text-align:center;font-weight:700;font-size:14px}
+.citem .ct{width:84px;text-align:right;font-weight:700;font-size:14px}
+.cart-foot{border-top:1px solid var(--line);padding:14px 16px}
+.trow{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);padding:3px 0}
+.trow.big{font-size:21px;color:var(--ink);font-weight:800;padding-top:8px}
+.paybtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bigbtn{padding:16px;border-radius:12px;font-size:16px;font-weight:800}
+.bigbtn.cash{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px rgba(192,122,58,.30)}
+.bigbtn.card{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(63,127,193,.30)}
+.empty{color:var(--ink2);text-align:center;padding:40px 16px;font-size:14px}
+
+/* ---- Tables ---- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.6px;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid #efe5d2;vertical-align:middle}
+tr:hover td{background:#f6eeda}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.tag.ok{background:#e1f2e8;color:#22835a} .tag.low{background:#f9ecd6;color:#a86a1f} .tag.zero{background:#f9e2e2;color:#b34242}
+.tag.blu{background:#e2edf8;color:#2f6da8} .tag.gri{background:#eee7d8;color:#8a7a64}
+.ico{background:var(--panel2);color:var(--ink);width:32px;height:32px;border-radius:8px;font-size:14px;margin-left:4px}
+.ico.del{color:var(--bad)}
+
+/* ---- Toolbar ---- */
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.bar h1{font-size:19px;font-weight:800;margin-right:auto}
+.btn{background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.search{max-width:300px}
+.srch-results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(110,85,50,.25);z-index:30;max-height:320px;overflow-y:auto}
+.srch-results button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;padding:11px 14px;border-bottom:1px solid #f1e8d7;color:var(--ink);font-size:14px}
+.srch-results button:hover{background:var(--panel2)}
+.srch-results button span{color:var(--ink2);font-size:12px;white-space:nowrap}
+
+/* ---- Sub tabs ---- */
+.subtabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.subtabs button{background:var(--panel);border:1px solid var(--line);color:var(--ink2);padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px}
+.subtabs button.active{background:var(--ink);color:#fff8ec;border-color:var(--ink)}
+
+/* ---- Modal ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(75,58,35,.40);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:22px;box-shadow:0 18px 50px rgba(110,85,50,.28)}
+.modal.wide{max-width:620px}
+.modal h3{font-size:17px;margin-bottom:16px}
+.frow{margin-bottom:12px}
+.frow label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px;font-weight:600}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.permbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel2);border-radius:10px;padding:12px}
+.permbox label{font-size:13px;display:flex;gap:7px;align-items:center;font-weight:600}
+.permbox input{width:auto}
+
+/* ---- Pay modal ---- */
+.paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.paygrid button{padding:14px;border-radius:10px;background:var(--panel2);color:var(--ink);font-size:17px;font-weight:700}
+.kusur{font-size:24px;font-weight:800;text-align:center;padding:10px;color:var(--ok)}
+.kusur.neg{color:var(--bad)}
+
+/* ---- Stats & charts ---- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 2px 8px rgba(120,95,60,.08)}
+.scard .v{font-size:22px;font-weight:800;margin-top:4px}
+.scard .l{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
+.scard .v.gold{color:var(--accent)} .scard .v.green{color:var(--ok)} .scard .v.blue{color:var(--blue)} .scard .v.red{color:var(--bad)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.chart .b{width:100%;max-width:54px;background:linear-gradient(180deg,#d99750,#c07a3a);border-radius:8px 8px 3px 3px;min-height:3px;position:relative;transition:height .3s}
+.chart .b:hover{filter:brightness(1.1)}
+.chart .b .tip{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+.chart .lb{font-size:11px;color:var(--ink2);font-weight:600}
+.hbar{margin:7px 0}
+.hbar .ht{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px}
+.hbar .hr{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.hbar .hf{height:100%;background:linear-gradient(90deg,#d99750,#c07a3a);border-radius:99px}
+.hbar.blu .hf{background:linear-gradient(90deg,#6da3d8,#3f7fc1)}
+.hbar.grn .hf{background:linear-gradient(90deg,#5fc299,#2f9e6e)}
+
+/* ---- Panels ---- */
+.panelbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 2px 8px rgba(120,95,60,.08)}
+.panelbox h3{font-size:14px;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+.inv-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.inv-items .row{display:grid;grid-template-columns:1fr 70px 95px 34px;gap:8px;margin-bottom:8px;align-items:center}
+
+/* ---- Mobile mode ---- */
+.mob-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.mob-cartbar{position:sticky;bottom:0;background:var(--accent);color:var(--accent-ink);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;cursor:pointer}
+
+/* ---- Print ---- */
+#print-area{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{display:block;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000}
+  .receipt{width:72mm;margin:0;padding:4mm;font-family:'Courier New',monospace;font-size:12px;color:#000}
+  .receipt h2{text-align:center;font-size:15px;margin-bottom:2px}
+  .receipt .c{text-align:center}
+  .receipt hr{border:none;border-top:1px dashed #000;margin:6px 0}
+  .receipt table{width:100%;font-size:11.5px}
+  .receipt td{padding:2px 0;border:none}
+  .receipt .tt{font-size:14px;font-weight:bold}
+  .invoiceA4{width:190mm;margin:0 auto;padding:10mm;font-family:Arial,sans-serif;color:#000;font-size:13px}
+  .invoiceA4 h1{font-size:22px;letter-spacing:1px}
+  .invoiceA4 table{width:100%;border-collapse:collapse;margin-top:10px}
+  .invoiceA4 th,.invoiceA4 td{border:1px solid #444;padding:7px;font-size:12.5px;color:#000}
+  .invoiceA4 th{background:#eee}
+  .ihead{display:flex;justify-content:space-between;margin-bottom:14px}
+}
+
+
+/* ---- Tables / Arka ---- */
+.table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin:8px 0 14px}
+.table-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px;text-align:left;min-height:72px;box-shadow:0 2px 6px rgba(120,95,60,.08)}
+.table-card b{display:block;font-size:14px;margin-bottom:4px}
+.table-card small{color:var(--ink2);font-size:12px}
+.table-card.busy{border-color:var(--accent);background:#fff3df}
+.table-card.sel{outline:3px solid rgba(192,122,58,.28)}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.shift-open{border-left:5px solid var(--ok)}
+.shift-closed{opacity:.75;border-left:5px solid var(--ink2)}
+
+/* ---- Responsive ---- */
+@media(max-width:880px){
+  main{flex-direction:column}
+  .pos-right{max-width:none;min-width:0;border-left:none;border-top:1px solid var(--line);max-height:46vh}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .inv-wrap{grid-template-columns:1fr}
+  nav button{padding:7px 9px;font-size:12.5px}
+  .uchip small{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-card">
+    <div class="lg">⬢ POS<span>Pro</span></div>
+    <div class="sub">Hyr në sistem për të vazhduar</div>
+    <div class="frow"><label>Përdoruesi</label><input id="lg-user" autocomplete="off"></div>
+    <div class="frow"><label>Fjalëkalimi</label><input id="lg-pass" type="password"></div>
+    <button class="btn" style="width:100%;padding:13px;font-size:15px" onclick="doLogin()">Hyr →</button>
+    <div class="login-err" id="lg-err"></div>
+    <div class="hint" id="lg-hint">Hera e parë? Hyr me <b>admin</b> / <b>admin</b><br>dhe ndryshoje fjalëkalimin te 👥 Përdoruesit.</div>
+  </div>
+</div>
+
+<header style="display:none" id="hdr">
+  <div class="logo">⬢ POS<span>Pro</span></div>
+  <nav id="nav"></nav>
+  <div class="uchip" id="uchip"></div>
+</header>
+
+<main id="main"></main>
+
+<!-- Modal: artikull -->
+<div class="modal-bg" id="m-art">
+  <div class="modal">
+    <h3 id="m-art-title">Artikull i ri</h3>
+    <input type="hidden" id="a-id">
+    <div class="frow"><label>Emri *</label><input id="a-emri" placeholder="p.sh. Kafe Espresso"></div>
+    <div class="f2">
+      <div class="frow"><label>Barkodi</label><input id="a-barkod" placeholder="opsional"></div>
+      <div class="frow"><label>Kategoria</label><input id="a-kat" list="katlist" placeholder="p.sh. Pije"></div>
+    </div>
+    <datalist id="katlist"></datalist>
+    <div class="f2">
+      <div class="frow"><label>Çmimi i shitjes (Lekë) *</label><input id="a-cmim" type="number" step="0.01" min="0"></div>
+      <div class="frow"><label>Kosto blerje (Lekë)</label><input id="a-kosto" type="number" step="0.01" min="0"></div>
+    </div>
+    <div class="f2">
+      <div class="frow"><label>Stoku fillestar</label><input id="a-stok" type="number" step="0.01"></div>
+      <div class="frow"><label>Njësia</label><select id="a-njesi"><option>copë</option><option>kg</option><option>litër</option><option>pako</option><option>orë</option><option>shërbim</option></select></div>
+    </div>
+    <div class="frow"><label>Ambienti ku shfaqet</label>
+      <select id="a-mode"><option value="bar">Bar</option><option value="market">Market</option><option value="sherbim">Shërbime</option></select>
+    </div>
+    <div class="frow"><label><input type="checkbox" id="a-pafund" style="width:auto;margin-right:6px">Pa gjurmim stoku (shërbim / i pafund)</label></div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-art')">Anulo</button>
+      <button class="btn" onclick="saveArtikull()">Ruaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: pagesa -->
+<div class="modal-bg" id="m-pay">
+  <div class="modal">
+    <h3>Pagesa — <span id="pay-total"></span> Lekë</h3>
+    <div class="frow"><label>Paguar nga klienti (Lekë)</label><input id="pay-given" type="number" inputmode="decimal" oninput="calcKusur()"></div>
+    <div class="paygrid">
+      <button onclick="setGiven('exact')">Saktë</button><button onclick="addGiven(500)">+500</button><button onclick="addGiven(1000)">+1000</button>
+      <button onclick="addGiven(2000)">+2000</button><button onclick="addGiven(5000)">+5000</button><button onclick="setGiven(0)">Pastro</button>
+    </div>
+    <div class="kusur" id="pay-kusur">Kusuri: 0 Lekë</div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-pay')">Anulo</button>
+      <button class="btn" onclick="finishSale()">✓ Përfundo & Printo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: rregullim stoku -->
+<div class="modal-bg" id="m-stok">
+  <div class="modal">
+    <h3 id="m-stok-title">Rregullo stokun</h3>
+    <input type="hidden" id="s-id">
+    <div class="frow"><label>Sasia (+ shton, − heq)</label><input id="s-qty" type="number" step="0.01" placeholder="p.sh. 24 ose -3"></div>
+    <div class="frow"><label>Arsyeja</label><select id="s-arsye"><option>Furnizim / Blerje</option><option>Korrigjim numërimi</option><option>Dëmtim / Skadencë</option><option>Tjetër</option></select></div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-stok')">Anulo</button>
+      <button class="btn" onclick="saveStok()">Ruaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: cilësimet -->
+<div class="modal-bg" id="m-set">
+  <div class="modal">
+    <h3>Të dhënat e biznesit (dalin në faturë)</h3>
+    <div class="frow"><label>Emri i biznesit</label><input id="set-emri"></div>
+    <div class="f2">
+      <div class="frow"><label>NIPT / NUIS</label><input id="set-nipt"></div>
+      <div class="frow"><label>Telefon</label><input id="set-tel"></div>
+    </div>
+    <div class="frow"><label>Adresa</label><input id="set-adresa"></div>
+    <div class="f2">
+      <div class="frow"><label>TVSH %</label><input id="set-tvsh" type="number" min="0" max="50"></div>
+      <div class="frow"><label>Çmimet përfshijnë TVSH?</label><select id="set-perfshire"><option value="po">Po</option><option value="jo">Jo</option></select></div>
+    </div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-set')">Anulo</button>
+      <button class="btn" onclick="saveSettings()">Ruaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: përdorues -->
+<div class="modal-bg" id="m-user">
+  <div class="modal">
+    <h3 id="m-user-title">Përdorues i ri</h3>
+    <input type="hidden" id="u-id">
+    <div class="f2">
+      <div class="frow"><label>Emri i plotë *</label><input id="u-emri"></div>
+      <div class="frow"><label>Username *</label><input id="u-username" autocomplete="off"></div>
+    </div>
+    <div class="f2">
+      <div class="frow"><label>Fjalëkalimi *</label><input id="u-pass" autocomplete="new-password"></div>
+      <div class="frow"><label>Roli</label>
+        <select id="u-roli" onchange="rolePreset()">
+          <option value="admin">Admin (gjithçka)</option>
+          <option value="shites">Shitës / Kamarier</option>
+          <option value="magazinier">Magazinier</option>
+          <option value="custom">I personalizuar</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow"><label>Lejet — çfarë sheh ky përdorues</label>
+      <div class="permbox" id="u-perms"></div>
+    </div>
+    <div class="frow"><label>Ndërmarrjet ku ka akses ky përdorues</label>
+      <div class="permbox" id="u-companies"></div>
+    </div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-user')">Anulo</button>
+      <button class="btn" onclick="saveUser()">Ruaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: partner (klient/furnitor) -->
+<div class="modal-bg" id="m-partner">
+  <div class="modal">
+    <h3 id="m-partner-title">Partner i ri</h3>
+    <input type="hidden" id="p-id">
+    <div class="frow"><label>Emri / Biznesi *</label><input id="p-emri"></div>
+    <div class="f2">
+      <div class="frow"><label>Lloji</label><select id="p-tip"><option value="klient">Klient</option><option value="furnitor">Furnitor</option></select></div>
+      <div class="frow"><label>NIPT</label><input id="p-nipt"></div>
+    </div>
+    <div class="f2">
+      <div class="frow"><label>Telefon</label><input id="p-tel"></div>
+      <div class="frow"><label>Adresa</label><input id="p-adresa"></div>
+    </div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-partner')">Anulo</button>
+      <button class="btn" onclick="savePartner()">Ruaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: import CSV -->
+<div class="modal-bg" id="m-import">
+  <div class="modal">
+    <h3>Importo artikuj nga CSV</h3>
+    <p style="font-size:13.5px;color:var(--ink2);margin-bottom:12px">
+      Skedari duhet të ketë kolonat (rreshti i parë):<br>
+      <code style="font-size:12px;background:var(--panel2);padding:3px 7px;border-radius:6px">Emri,Kategoria,Ambienti,Barkodi,Cmimi,Kosto,Stoku,Njesia</code><br><br>
+      • Ambienti: <b>bar</b>, <b>market</b> ose <b>sherbim</b><br>
+      • Nëse barkodi/emri ekziston → artikulli <b>përditësohet</b>, përndryshe <b>krijohet</b>.
+    </p>
+    <input type="file" id="imp-file" accept=".csv,text/csv">
+    <div class="acts">
+      <button class="btn ghost" onclick="closeModal('m-import')">Anulo</button>
+      <button class="btn" onclick="doImport()">⬆ Importo</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal: fatura u regjistrua -->
+<div class="modal-bg" id="m-inv-ok">
+  <div class="modal">
+    <h3>✅ Fatura u regjistrua</h3>
+    <input type="hidden" id="ok-inv-id">
+    <div class="panelbox" style="box-shadow:none;margin-bottom:12px">
+      <div class="trow"><span>Nr. faturës</span><b id="ok-inv-nr">—</b></div>
+      <div class="trow"><span>Klienti</span><b id="ok-inv-klient">—</b></div>
+      <div class="trow big"><span>Totali</span><span id="ok-inv-total">0 Lekë</span></div>
+    </div>
+    <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">Fatura është ruajtur në listë. Tani mund ta printosh si faturë të regjistruar.</p>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeInvoiceOk(true)">Shko te lista</button>
+      <button class="btn" onclick="printRegisteredInvoice()">🖨 Printo faturën</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+// Railway Volume storage bridge: ruan/lexon gjendjen nga serveri, jo vetëm nga browser-i.
+window.storage = {
+  async get(key){
+    const res = await fetch('/api/storage/' + encodeURIComponent(key), { cache: 'no-store' });
+    if(res.status === 404) return null;
+    if(!res.ok) throw new Error('Nuk u lexua storage nga serveri');
+    return await res.json();
+  },
+  async set(key, value){
+    const res = await fetch('/api/storage/' + encodeURIComponent(key), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value })
+    });
+    if(!res.ok) throw new Error('Nuk u ruajt storage në server');
+    return await res.json();
+  }
+};
+</script>
+<script>
+/* =================== GJENDJA =================== */
+let S = {
+  users: [], companies: [], currentCompanyId: 1, products: [], sales: [], invoices: [], purchases: [], moves: [], partners: [], cashSessions: [], cashMoves: [], tables: [], tableOrders: {},
+  nextId: 1, nextFat: 1, nextHyrje: 1,
+  settings: { emri:"Biznesi Im", nipt:"", adresa:"", tel:"", tvsh:20, perfshire:"po" }
+};
+let view = "bar", subtab = "", curKat = "Të gjitha";
+let cart = [];
+let currentUser = null;
+let selectedTableId = 0, activeTableForSale = 0;
+
+const VIEWS = [
+  ["bar","🍸 Bar"],["market","🛒 Market"],["sherbime","🛠 Shërbime"],["mobile","📱 Mobile"],
+  ["arka","💰 Arka/Turni"],["fature","🧾 Fatura"],["blerje","📥 Blerje/Hyrje"],["artikuj","📦 Artikuj"],["inventar","📊 Inventar"],
+  ["raporte","📈 Raporte"],["partnere","🤝 Partnerë"],["kompani","🏢 Ndërmarrje"],["perdorues","👥 Përdoruesit"]
+];
+const ROLE_PRESETS = {
+  admin: VIEWS.map(v=>v[0]),
+  shites: ["bar","market","sherbime","mobile","arka","fature"],
+  magazinier: ["artikuj","inventar","blerje","raporte","partnere"]
+};
+const fmt = n => (Math.round((n||0)*100)/100).toLocaleString("sq-AL");
+const today = () => new Date().toISOString().slice(0,10);
+const daysAgo = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+/* =================== MULTI NDËRMARRJE =================== */
+function companyId(){ return S.currentCompanyId || (S.companies && S.companies[0] ? S.companies[0].id : 1); }
+function companyById(id){ return (S.companies||[]).find(c=>c.id==id); }
+function currentCompany(){ return companyById(companyId()) || (S.companies||[])[0] || null; }
+function companySettings(){ const c=currentCompany(); return (c && c.settings) ? c.settings : (S.settings || {emri:"Biznesi Im",nipt:"",adresa:"",tel:"",tvsh:20,perfshire:"po"}); }
+function syncSettingsFromCompany(){ S.settings = companySettings(); }
+function inCompany(x){ return !x.companyId || x.companyId==companyId(); }
+function companyProducts(){ return (S.products||[]).filter(inCompany); }
+function companySales(){ return (S.sales||[]).filter(inCompany); }
+function companyInvoices(){ return (S.invoices||[]).filter(inCompany); }
+function companyPurchases(){ return (S.purchases||[]).filter(inCompany); }
+function companyMoves(){ return (S.moves||[]).filter(inCompany); }
+function companyPartners(){ return (S.partners||[]).filter(inCompany); }
+function companyCashSessions(){ return (S.cashSessions||[]).filter(inCompany); }
+function companyCashMoves(){ return (S.cashMoves||[]).filter(inCompany); }
+function companyTables(){ return (S.tables||[]).filter(inCompany); }
+function allowedCompaniesForUser(u=currentUser){
+  if(!u) return [];
+  // Aksesi te ndërmarrjet nuk varet nga roli.
+  // Edhe një Admin mund të kufizohet vetëm te Pepsi, Coca Cola, etj.
+  // Vetëm nëse përdoruesi nuk ka fare companyIds, përdoret ndërmarrja e parë si fallback.
+  let ids = (u.companyIds||[]).map(Number).filter(Boolean);
+  if(!ids.length && u.roli==="admin") ids = (S.companies||[]).map(c=>c.id);
+  if(!ids.length && (S.companies||[])[0]) ids = [S.companies[0].id];
+  return (S.companies||[]).filter(c=>ids.includes(c.id));
+}
+function switchCompany(id){
+  id=parseInt(id,10);
+  const allowed=allowedCompaniesForUser();
+  if(!allowed.some(c=>c.id===id)){ alert("Nuk ke akses te kjo ndërmarrje."); return; }
+  S.currentCompanyId=id; syncSettingsFromCompany(); cart=[]; selectedTableId=0; activeTableForSale=0; curKat="Të gjitha"; persist(); buildNav(); setActiveNav(); render();
+}
+function ensureCompanies(){
+  S.companies ||= [];
+  if(!S.companies.length){
+    S.companies.push({id:1, emri:(S.settings&&S.settings.emri)||"Biznesi Im", nipt:(S.settings&&S.settings.nipt)||"", adresa:(S.settings&&S.settings.adresa)||"", tel:(S.settings&&S.settings.tel)||"", settings:S.settings||{emri:"Biznesi Im",nipt:"",adresa:"",tel:"",tvsh:20,perfshire:"po"}});
+    S.companies.push({id:2, emri:"Pepsi Demo", nipt:"L00000002B", adresa:"Tiranë", tel:"", settings:{emri:"Pepsi Demo",nipt:"L00000002B",adresa:"Tiranë",tel:"",tvsh:20,perfshire:"po"}});
+  }
+  S.currentCompanyId ||= S.companies[0].id;
+  const first=S.companies[0].id;
+  for(const arrName of ["products","sales","invoices","purchases","moves","partners","cashSessions","cashMoves","tables"]){
+    S[arrName] ||= [];
+    for(const x of S[arrName]) if(!x.companyId) x.companyId=first;
+  }
+  for(const c of S.companies){
+    if(!(S.tables||[]).some(t=>t.companyId==c.id)){
+      const start=Math.max(0,...(S.tables||[]).map(t=>t.id||0))+1;
+      for(let i=0;i<8;i++) S.tables.push({id:start+i, emri:"Tavolina "+(i+1), zona:"Salla", companyId:c.id});
+    }
+    c.settings ||= {emri:c.emri||"Biznesi Im", nipt:c.nipt||"", adresa:c.adresa||"", tel:c.tel||"", tvsh:20, perfshire:"po"};
+    c.emri = c.settings.emri || c.emri || "Biznesi Im";
+    c.nipt = c.settings.nipt || c.nipt || "";
+    c.adresa = c.settings.adresa || c.adresa || "";
+    c.tel = c.settings.tel || c.tel || "";
+  }
+  for(const u of S.users||[]){
+    if(!u.companyIds || !u.companyIds.length) u.companyIds = u.roli==="admin" ? S.companies.map(c=>c.id) : [first];
+    u.companyIds = (u.companyIds||[]).map(Number).filter(id=>companyById(id));
+  }
+  if(!companyById(S.currentCompanyId)) S.currentCompanyId=first;
+  syncSettingsFromCompany();
+}
+
+/* =================== RUAJTJA =================== */
+async function persist(){
+  // Në Railway leximi/ruajtja kryesore bëhet në server (/app/data) që ruhet nga Volume.
+  try{ if(window.storage) await window.storage.set("pos-data-v2", JSON.stringify(S)); }
+  catch(e){ console.error("Ruajtja në server dështoi", e); }
+  // Kopje lokale vetëm si cache/backup në browser.
+  try{ localStorage.setItem("pos-data-v2", JSON.stringify(S)); }
+  catch(e){ console.error("Ruajtja localStorage dështoi", e); }
+}
+async function loadData(){
+  // Prioritet ka serveri, që të gjitha pajisjet të lexojnë të njëjtën gjendje.
+  try{
+    if(window.storage){
+      const r = await window.storage.get("pos-data-v2");
+      if(r && r.value){ S = JSON.parse(r.value); migrate(); localStorage.setItem("pos-data-v2", JSON.stringify(S)); return; }
+    }
+  }catch(e){ console.warn("Nuk u lexua storage nga serveri", e); }
+  try{
+    const local = localStorage.getItem("pos-data-v2");
+    if(local){ S = JSON.parse(local); migrate(); persist(); return; }
+  }catch(e){ console.warn("Nuk u lexua localStorage", e); }
+  seed();
+}
+function migrate(){
+  S.users ||= []; S.moves ||= []; S.partners ||= []; S.purchases ||= [];
+  S.invoices ||= []; S.nextHyrje ||= 1;
+  S.cashSessions ||= []; S.cashMoves ||= []; S.tables ||= []; S.tableOrders ||= {};
+  if(!S.users.length) S.users.push({id:1,emri:"Administratori",username:"admin",pass:"admin",roli:"admin",lejet:ROLE_PRESETS.admin.slice(),companyIds:[1,2]});
+  ensureCompanies();
+  if(!S.tables.length) S.tables = Array.from({length:12},(_,i)=>({id:i+1, emri:"Tavolina "+(i+1), zona:"Salla", companyId:companyId()}));
+  S.nextTable ||= Math.max(0,...S.tables.map(t=>t.id||0))+1;
+  S.nextCash ||= Math.max(0,...S.cashSessions.map(c=>c.nr||0))+1;
+}
+function addMove(pid, tip, qty, ref, pal){
+  S.moves.push({ id:"M"+Date.now()+Math.random().toString(36).slice(2,6),
+    data:new Date().toISOString(), companyId: companyId(), pid, tip, qty, ref, pal:pal||"", user: currentUser?currentUser.username:"" });
+}
+function seed(){
+  S.companies = [
+    {id:1, emri:"Coca Cola Demo", nipt:"L00000001A", adresa:"Elbasan", tel:"", settings:{emri:"Coca Cola Demo", nipt:"L00000001A", adresa:"Elbasan", tel:"", tvsh:20, perfshire:"po"}},
+    {id:2, emri:"Pepsi Demo", nipt:"L00000002B", adresa:"Tiranë", tel:"", settings:{emri:"Pepsi Demo", nipt:"L00000002B", adresa:"Tiranë", tel:"", tvsh:20, perfshire:"po"}}
+  ];
+  S.currentCompanyId = 1; S.settings = S.companies[0].settings;
+  const P = (emri,kat,cmimi,stok,mode,njesi="copë",barkod="",kosto=0,pafund=false,companyId=1)=>({id:S.nextId++,companyId,emri,kat,cmimi,kosto,stok,njesi,mode,barkod,pafund});
+  S.products = [
+    P("Kafe Espresso","Kafe",80,200,"bar","copë","",30), P("Makiato","Kafe",100,200,"bar","copë","",35),
+    P("Kapuçino","Kafe",150,150,"bar","copë","",50), P("Çaj mali","Pije të ngrohta",100,80,"bar","copë","",25),
+    P("Ujë 0.5L","Pije",50,120,"bar","copë","",25), P("Coca-Cola 0.33","Pije",150,96,"bar","copë","",80),
+    P("Lëng portokalli","Pije",200,40,"bar","copë","",110), P("Birra Korça 0.33","Alkool",200,72,"bar","copë","",110),
+    P("Birra Peroni","Alkool",250,48,"bar","copë","",140), P("Raki shtëpie","Alkool",150,60,"bar","copë","",50),
+    P("Gotë verë","Alkool",300,40,"bar","copë","",150), P("Sanduiç proshutë","Ushqim",250,20,"bar","copë","",120),
+    P("Tost","Ushqim",200,25,"bar","copë","",90),
+    P("Bukë e bardhë","Bukë & Brumëra",100,40,"market","copë","2000000000017",60),
+    P("Qumësht 1L","Bulmet",160,36,"market","copë","2000000000024",115),
+    P("Djathë i bardhë (kg)","Bulmet",650,18,"market","kg","2000000000031",470),
+    P("Vezë (10 copë)","Bulmet",250,30,"market","pako","2000000000048",180),
+    P("Oriz 1kg","Ushqimore",180,50,"market","pako","2000000000055",120),
+    P("Makarona 500g","Ushqimore",120,60,"market","pako","2000000000062",75),
+    P("Vaj luledielli 1L","Ushqimore",280,45,"market","copë","2000000000079",210),
+    P("Sheqer 1kg","Ushqimore",130,55,"market","pako","2000000000086",95),
+    P("Detergjent rrobash","Higjienë",550,22,"market","copë","2000000000093",380),
+    P("Letër higjienike 8r","Higjienë",350,28,"market","pako","2000000000109",240),
+    P("Çokollatë","Ëmbëlsira",150,80,"market","copë","2000000000116",90),
+    P("Patatina","Ëmbëlsira",100,90,"market","copë","2000000000123",55),
+    P("Riparim kompjuteri","Shërbime",2000,0,"sherbim","shërbim","",0,true),
+    P("Instalim programi","Shërbime",1500,0,"sherbim","shërbim","",0,true),
+    P("Konsulencë (orë)","Shërbime",3000,0,"sherbim","orë","",0,true),
+    P("Transport lokal","Shërbime",1000,0,"sherbim","shërbim","",0,true),
+    P("Mirëmbajtje mujore","Shërbime",5000,0,"sherbim","shërbim","",0,true),
+    P("Pepsi 0.33","Pije",140,80,"market","copë","3000000000011",75,false,2),
+    P("Pepsi Max 0.33","Pije",150,60,"market","copë","3000000000028",80,false,2),
+    P("7UP 0.33","Pije",140,45,"market","copë","3000000000035",75,false,2),
+    P("Mirinda 0.33","Pije",140,45,"market","copë","3000000000042",75,false,2),
+    P("Kafe Pepsi Demo","Kafe",90,120,"bar","copë","",35,false,2),
+    P("Shërbim furnizimi","Shërbime",2500,0,"sherbim","shërbim","",0,true,2),
+  ];
+  S.users = [
+    {id:1,emri:"Administratori",username:"admin",pass:"admin",roli:"admin",lejet:ROLE_PRESETS.admin.slice(),companyIds:[1,2]},
+    {id:2,emri:"Shitësi Demo",username:"shites",pass:"1234",roli:"shites",lejet:ROLE_PRESETS.shites.slice(),companyIds:[1]}
+  ];
+  S.partners = [
+    {id:1,companyId:1,emri:"Alfa shpk",tip:"klient",nipt:"K12345678A",tel:"069 000 0000",adresa:"Durrës"},
+    {id:2,companyId:1,emri:"Furnizimi Ushqimor sh.p.k.",tip:"furnitor",nipt:"L98765432B",tel:"068 111 1111",adresa:"Tiranë"},
+    {id:3,companyId:2,emri:"Pepsi Klient Demo",tip:"klient",nipt:"K22222222P",tel:"069 222 2222",adresa:"Tiranë"},
+    {id:4,companyId:2,emri:"Furnitor Pepsi Demo",tip:"furnitor",nipt:"L22222222P",tel:"068 222 2222",adresa:"Tiranë"}
+  ];
+  S.tables = Array.from({length:12},(_,i)=>({id:i+1, emri:"Tavolina "+(i+1), zona:"Salla", companyId:1})).concat(Array.from({length:6},(_,i)=>({id:i+13, emri:"Pepsi Tavolina "+(i+1), zona:"Salla", companyId:2})));
+  S.tableOrders = {}; S.cashSessions = []; S.cashMoves = []; S.nextTable = 19; S.nextCash = 1;
+  for(const p of S.products) if(!p.pafund && p.stok>0)
+    S.moves.push({id:"M"+p.id, data:new Date().toISOString(), companyId:p.companyId||1, pid:p.id, tip:"Gjendje fillestare", qty:p.stok, ref:"—", user:"admin"});
+  persist();
+}
+
+/* =================== LOGIN & ROLET =================== */
+function can(v){ return currentUser && (currentUser.roli==="admin" || (currentUser.lejet||[]).includes(v)); }
+function doLogin(){
+  const u = document.getElementById("lg-user").value.trim();
+  const p = document.getElementById("lg-pass").value;
+  const usr = S.users.find(x=>x.username===u && x.pass===p);
+  if(!usr){ document.getElementById("lg-err").textContent="Përdorues ose fjalëkalim i gabuar."; return; }
+  currentUser = usr;
+  const allowed=allowedCompaniesForUser(currentUser);
+  if(!allowed.length){ document.getElementById("lg-err").textContent="Ky përdorues nuk ka ndërmarrje të caktuar."; return; }
+  if(!allowed.some(c=>c.id==S.currentCompanyId)) S.currentCompanyId=allowed[0].id;
+  syncSettingsFromCompany();
+  document.getElementById("login").style.display="none";
+  document.getElementById("hdr").style.display="flex";
+  buildNav();
+  const first = VIEWS.find(v=>can(v[0]));
+  view = first ? first[0] : "bar";
+  setActiveNav(); render();
+}
+function logout(){
+  currentUser=null; cart=[];
+  document.getElementById("hdr").style.display="none";
+  document.getElementById("main").innerHTML="";
+  document.getElementById("login").style.display="flex";
+  document.getElementById("lg-pass").value="";
+  document.getElementById("lg-err").textContent="";
+}
+function buildNav(){
+  document.getElementById("nav").innerHTML = VIEWS.filter(v=>can(v[0]))
+    .map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join("");
+  const rl = {admin:"Admin",shites:"Shitës",magazinier:"Magazinier",custom:"I personalizuar"};
+  const comps=allowedCompaniesForUser();
+  const sel=`<select class="company-switch" onchange="switchCompany(this.value)">${comps.map(c=>`<option value="${c.id}" ${c.id==companyId()?"selected":""}>🏢 ${esc(c.emri)}</option>`).join("")}</select>`;
+  document.getElementById("uchip").innerHTML =
+    `${sel}<div>${esc(currentUser.emri)}<small>${rl[currentUser.roli]||currentUser.roli}</small></div>
+     <button onclick="logout()">Dil</button>`;
+}
+function setActiveNav(){
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.v===view));
+}
+document.getElementById("nav").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  view=b.dataset.v; subtab=""; cart=[]; setActiveNav(); render();
+});
+["lg-user","lg-pass"].forEach(id=>document.getElementById(id).addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); }));
+
+/* =================== RENDER =================== */
+function render(){
+  if(!can(view)){ document.getElementById("main").innerHTML='<div class="full"><div class="empty">⛔ Nuk ke leje për këtë pjesë.</div></div>'; return; }
+  const m = document.getElementById("main");
+  if(view==="bar"||view==="market") m.innerHTML = posLayout(view);
+  else if(view==="sherbime") m.innerHTML = posLayout("sherbim");
+  else if(view==="mobile") m.innerHTML = mobileLayout();
+  else if(view==="arka") m.innerHTML = arkaLayout();
+  else if(view==="fature") m.innerHTML = invoiceTab();
+  else if(view==="blerje") m.innerHTML = blerjeTab();
+  else if(view==="artikuj") m.innerHTML = artikujLayout();
+  else if(view==="inventar") m.innerHTML = inventarLayout();
+  else if(view==="raporte") m.innerHTML = raporteTab();
+  else if(view==="partnere") m.innerHTML = partnereLayout();
+  else if(view==="kompani") m.innerHTML = kompaniLayout();
+  else if(view==="perdorues") m.innerHTML = perdoruesLayout();
+  afterRender();
+}
+function afterRender(){
+  if(["bar","market","sherbime","mobile"].includes(view)){ renderGrid(); renderCart(); }
+  if(view==="artikuj") renderArtTable();
+  if(view==="fature" && subtab!=="lista") invAddRow();
+  if(view==="blerje" && subtab!=="lista") blAddRow();
+  if(view==="raporte") renderReport();
+  const bk=document.getElementById("barkod-input");
+  if(bk){ bk.focus(); bk.addEventListener("keydown",e=>{ if(e.key==="Enter") barkodEnter(bk.value); }); }
+}
+function modeOf(){ return view==="mobile" ? "bar" : (view==="sherbime" ? "sherbim" : view); }
+
+/* =================== POS =================== */
+function posLayout(mode){
+  return `
+  <div class="pos-left">
+    ${mode==="bar" ? barTablesPanel() : ``}
+    ${mode==="market" ? `<div class="bar" style="margin-bottom:10px"><input id="barkod-input" class="search" placeholder="🔍 Skano barkod ose kërko… (Enter)" style="max-width:340px"></div>`:``}
+    ${mode==="sherbim" ? `<div class="bar" style="margin-bottom:10px"><input id="kl-emri" class="search" placeholder="Emri i klientit (opsional)"></div>`:``}
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="pos-right">
+    <div class="cart-head"><h2>🧾 Porosia</h2><div>${mode==="bar"?`<button class="clr" onclick="saveCartToSelectedTable()">Ruaj tavolinën</button>`:``}<button class="clr" onclick="cart=[];renderCart()">Pastro ✕</button></div></div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-foot" id="cart-foot"></div>
+  </div>`;
+}
+
+function tableTotal(id){
+  const items = S.tableOrders && S.tableOrders[id] ? S.tableOrders[id] : [];
+  return items.reduce((s,c)=>s+c.cmimi*c.qty,0);
+}
+function barTablesPanel(){
+  return `<div class="panelbox" style="margin-bottom:12px;padding:12px">
+    <div class="bar" style="margin-bottom:6px">
+      <h1 style="font-size:16px">🍽 Tavolinat</h1>
+      <button class="btn ghost sm" onclick="addTable()">＋ Tavolinë</button>
+      ${selectedTableId?`<button class="btn ghost sm" onclick="renameTable(${selectedTableId})">✏️ Riemërto</button>
+      <button class="btn ghost sm" onclick="clearSelectedTable()">🧹 Pastro tavolinën</button>`:""}
+    </div>
+    <div class="table-grid">
+      ${companyTables().map(t=>{
+        const tot=tableTotal(t.id), busy=tot>0, sel=t.id===selectedTableId;
+        return `<button class="table-card ${busy?'busy':''} ${sel?'sel':''}" onclick="selectTable(${t.id})">
+          <b>${esc(t.emri)}</b><small>${busy?fmt(tot)+' L · e hapur':'e lirë'}</small>
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="quick-actions">
+      <span style="font-size:13px;color:var(--ink2)">${selectedTableId?`Aktive: <b>${esc((companyTables().find(t=>t.id===selectedTableId)||{}).emri)}</b>`:"Zgjidh tavolinë për porosi të hapura."}</span>
+    </div>
+  </div>`;
+}
+function selectTable(id){
+  selectedTableId=id;
+  cart=(S.tableOrders[id]||[]).map(x=>({...x}));
+  render();
+}
+function saveCartToSelectedTable(){
+  if(view!=="bar") return;
+  if(!selectedTableId){ alert("Zgjidh një tavolinë."); return; }
+  S.tableOrders[selectedTableId]=cart.map(x=>({...x}));
+  persist(); render();
+}
+function clearSelectedTable(){
+  if(!selectedTableId) return;
+  if(!confirm("Ta pastroj porosinë e kësaj tavoline?")) return;
+  delete S.tableOrders[selectedTableId]; cart=[]; persist(); render();
+}
+function addTable(){
+  const name=prompt("Emri i tavolinës:", "Tavolina "+(companyTables().length+1));
+  if(!name) return;
+  const id=S.nextTable||Math.max(0,...S.tables.map(t=>t.id||0))+1;
+  S.tables.push({id, emri:name.trim(), zona:"Salla", companyId:companyId()}); S.nextTable=id+1;
+  persist(); render();
+}
+function renameTable(id){
+  const t=companyTables().find(x=>x.id===id); if(!t) return;
+  const name=prompt("Emri i ri:", t.emri);
+  if(!name) return;
+  t.emri=name.trim(); persist(); render();
+}
+
+function mobileLayout(){
+  return `
+  <div class="mob-wrap">
+    <div class="pos-left" style="padding:10px">
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid" style="grid-template-columns:repeat(auto-fill,minmax(105px,1fr))"></div>
+    </div>
+    <div class="mob-cartbar" onclick="toggleMobCart()"><span>🛒 <span id="mob-count">0</span> artikuj</span><span id="mob-total">0 Lekë</span></div>
+    <div class="pos-right" id="mob-cart" style="display:none;max-height:55vh">
+      <div class="cart-head"><h2>🧾 Porosia</h2><button class="clr" onclick="cart=[];renderCart()">Pastro ✕</button></div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-foot" id="cart-foot"></div>
+    </div>
+  </div>`;
+}
+function toggleMobCart(){ const c=document.getElementById("mob-cart"); c.style.display=c.style.display==="none"?"flex":"none"; }
+
+function renderGrid(){
+  const mode=modeOf();
+  const prods=companyProducts().filter(p=>p.mode===mode);
+  const kats=["Të gjitha",...new Set(prods.map(p=>p.kat).filter(Boolean))];
+  if(!kats.includes(curKat)) curKat="Të gjitha";
+  const ch=document.getElementById("chips");
+  if(ch) ch.innerHTML=kats.map(k=>`<button class="${k===curKat?'active':''}" onclick="curKat='${k.replace(/'/g,"\\'")}';renderGrid()">${esc(k)}</button>`).join("");
+  const g=document.getElementById("grid"); if(!g) return;
+  const list=prods.filter(p=>curKat==="Të gjitha"||p.kat===curKat);
+  g.innerHTML=list.length?list.map(p=>{
+    const out=!p.pafund&&p.stok<=0, low=!p.pafund&&p.stok>0&&p.stok<=5;
+    return `<button class="pcard ${out?'out':''}" onclick="addCart(${p.id})">
+      <span class="nm">${esc(p.emri)}</span>
+      <span class="st ${low?'low':''}">${p.pafund?'∞':'Stok: '+fmt(p.stok)+' '+p.njesi}</span>
+      <span class="pr">${fmt(p.cmimi)} L</span></button>`;
+  }).join(""):`<div class="empty">S'ka artikuj në këtë ambient.<br>Shtoji te skeda <b>📦 Artikuj</b>.</div>`;
+}
+function barkodEnter(v){
+  v=v.trim().toLowerCase(); if(!v) return;
+  const p=companyProducts().find(p=>p.mode==="market"&&(p.barkod===v||p.emri.toLowerCase().includes(v)));
+  const inp=document.getElementById("barkod-input");
+  if(p){ addCart(p.id); inp.value=""; }
+  else{ inp.style.borderColor="var(--bad)"; setTimeout(()=>inp.style.borderColor="",700); }
+}
+function addCart(pid){
+  const p=companyProducts().find(x=>x.id===pid); if(!p) return;
+  if(!p.pafund&&p.stok<=0) return;
+  const it=cart.find(c=>c.pid===pid);
+  if(!p.pafund&&(it?it.qty:0)+1>p.stok) return;
+  if(it) it.qty++; else cart.push({pid,emri:p.emri,cmimi:p.cmimi,qty:1,njesi:p.njesi});
+  if(view==="bar" && selectedTableId) S.tableOrders[selectedTableId]=cart.map(x=>({...x}));
+  persist();
+  renderCart();
+}
+function chQty(pid,d){
+  const it=cart.find(c=>c.pid===pid); if(!it) return;
+  const p=companyProducts().find(x=>x.id===pid);
+  if(d>0&&p&&!p.pafund&&it.qty+d>p.stok) return;
+  it.qty+=d; if(it.qty<=0) cart=cart.filter(c=>c.pid!==pid);
+  if(view==="bar" && selectedTableId) S.tableOrders[selectedTableId]=cart.map(x=>({...x}));
+  persist();
+  renderCart();
+}
+function cartTotal(){ return cart.reduce((s,c)=>s+c.cmimi*c.qty,0); }
+function grandTotal(){ const t=cartTotal(); return S.settings.perfshire==="po"?t:t*(1+S.settings.tvsh/100); }
+
+function renderCart(){
+  const box=document.getElementById("cart-items"), foot=document.getElementById("cart-foot");
+  if(!box) return;
+  box.innerHTML=cart.length?cart.map(c=>`
+    <div class="citem">
+      <div class="cn">${esc(c.emri)}<small>${fmt(c.cmimi)} L × ${c.qty}</small></div>
+      <div class="qty"><button onclick="chQty(${c.pid},-1)">−</button><span>${c.qty}</span><button onclick="chQty(${c.pid},1)">+</button></div>
+      <div class="ct">${fmt(c.cmimi*c.qty)}</div>
+    </div>`).join(""):`<div class="empty">Karroca është bosh.<br>Prek artikujt për t'i shtuar.</div>`;
+  const tot=cartTotal();
+  const tvsh=S.settings.perfshire==="po"?tot-tot/(1+S.settings.tvsh/100):tot*S.settings.tvsh/100;
+  foot.innerHTML=`
+    <div class="trow"><span>Artikuj</span><span>${cart.reduce((s,c)=>s+c.qty,0)}</span></div>
+    <div class="trow"><span>TVSH (${S.settings.tvsh}%)</span><span>${fmt(tvsh)} L</span></div>
+    <div class="trow big"><span>TOTALI</span><span>${fmt(S.settings.perfshire==="po"?tot:tot+tvsh)} Lekë</span></div>
+    <div class="paybtns">
+      <button class="bigbtn cash" onclick="openPay('cash')" ${cart.length?'':'disabled style="opacity:.4"'}>💵 Kesh</button>
+      <button class="bigbtn card" onclick="openPay('card')" ${cart.length?'':'disabled style="opacity:.4"'}>💳 Kartë</button>
+    </div>`;
+  const mc=document.getElementById("mob-count");
+  if(mc){ mc.textContent=cart.reduce((s,c)=>s+c.qty,0); document.getElementById("mob-total").textContent=fmt(tot)+" Lekë"; }
+}
+
+/* =================== PAGESA =================== */
+let payMethod="cash";
+function openPay(m){
+  if(!cart.length) return;
+  payMethod=m;
+  if(m==="card"){ finishSale(); return; }
+  document.getElementById("pay-total").textContent=fmt(grandTotal());
+  document.getElementById("pay-given").value="";
+  calcKusur(); openModal("m-pay");
+  setTimeout(()=>document.getElementById("pay-given").focus(),60);
+}
+function setGiven(v){ document.getElementById("pay-given").value=v==="exact"?grandTotal():v||""; calcKusur(); }
+function addGiven(v){ const i=document.getElementById("pay-given"); i.value=(parseFloat(i.value)||0)+v; calcKusur(); }
+function calcKusur(){
+  const g=parseFloat(document.getElementById("pay-given").value)||0;
+  const k=g-grandTotal(), el=document.getElementById("pay-kusur");
+  el.textContent="Kusuri: "+fmt(k)+" Lekë"; el.className="kusur"+(k<0?" neg":"");
+}
+function finishSale(){
+  const tot=grandTotal();
+  const given=payMethod==="cash"?(parseFloat(document.getElementById("pay-given")?.value)||tot):tot;
+  const shift=activeShift();
+  const sale={
+    id:"S"+Date.now(), companyId:companyId(), nr:companySales().length+1, data:new Date().toISOString(),
+    mode:view==="mobile"?"Mobile":modeOf()==="sherbim"?"Shërbime":modeOf()==="bar"?"Bar":"Market",
+    items:cart.map(c=>({...c})), total:tot, menyra:payMethod==="cash"?"Kesh":"Kartë",
+    paguar:given, kusur:given-tot,
+    klient:document.getElementById("kl-emri")?.value||"",
+    tableId:(view==="bar"?selectedTableId:0),
+    tableName:(view==="bar"&&selectedTableId?(companyTables().find(t=>t.id===selectedTableId)||{}).emri:""),
+    shiftId:shift?shift.id:"",
+    user:currentUser.username
+  };
+  for(const c of cart){
+    const p=companyProducts().find(x=>x.id===c.pid);
+    if(p&&!p.pafund){ p.stok=Math.max(0,p.stok-c.qty); addMove(p.id,"Shitje",-c.qty,"Kuponi #"+sale.nr,sale.klient); }
+  }
+  S.sales.push(sale);
+  if(view==="bar" && selectedTableId){ delete S.tableOrders[selectedTableId]; selectedTableId=0; }
+  persist();
+  cart=[]; closeModal("m-pay"); render(); 
+  printReceipt(sale);
+}
+
+/* =================== PRINTIME =================== */
+function reprint(id){ const s=companySales().find(x=>x.id===id); if(s) printReceipt(s); }
+function printReceipt(s){
+  const st=S.settings;
+  const tvsh=st.perfshire==="po"?s.total-s.total/(1+st.tvsh/100):s.total*st.tvsh/100/(1+st.tvsh/100);
+  document.getElementById("print-area").innerHTML=`
+  <div class="receipt">
+    <h2>${esc(st.emri||"Biznesi")}</h2>
+    ${st.adresa?`<div class="c">${esc(st.adresa)}</div>`:""}
+    ${st.nipt?`<div class="c">NIPT: ${esc(st.nipt)}</div>`:""}
+    ${st.tel?`<div class="c">Tel: ${esc(st.tel)}</div>`:""}
+    <hr>
+    <div>Kuponi: #${s.nr} &nbsp; ${s.mode} &nbsp; Op: ${esc(s.user||"")}</div>
+    ${s.tableName?`<div>Tavolina: ${esc(s.tableName)}</div>`:""}
+    <div>${new Date(s.data).toLocaleString("sq-AL")}</div>
+    ${s.klient?`<div>Klienti: ${esc(s.klient)}</div>`:""}
+    <hr>
+    <table>${s.items.map(i=>`<tr><td>${esc(i.emri)}<br>&nbsp;&nbsp;${i.qty} × ${fmt(i.cmimi)}</td><td style="text-align:right;vertical-align:bottom">${fmt(i.qty*i.cmimi)}</td></tr>`).join("")}</table>
+    <hr>
+    <table>
+      <tr><td>TVSH ${st.tvsh}%</td><td style="text-align:right">${fmt(tvsh)}</td></tr>
+      <tr><td class="tt">TOTALI</td><td class="tt" style="text-align:right">${fmt(s.total)} L</td></tr>
+      <tr><td>Paguar (${s.menyra})</td><td style="text-align:right">${fmt(s.paguar)}</td></tr>
+      <tr><td>Kusuri</td><td style="text-align:right">${fmt(s.kusur)}</td></tr>
+    </table>
+    <hr><div class="c">Faleminderit! Mirupafshim 😊</div>
+  </div>`;
+  setTimeout(()=>window.print(),120);
+}
+
+
+/* =================== ARKA / TURNI =================== */
+function activeShift(user){
+  const u=user||currentUser?.username;
+  return companyCashSessions().find(c=>c.status==="open" && c.user===u);
+}
+function shiftSales(shift){
+  if(!shift) return [];
+  return companySales().filter(s=>s.shiftId===shift.id);
+}
+function shiftCashMoves(shift){
+  if(!shift) return [];
+  return companyCashMoves().filter(m=>m.shiftId===shift.id);
+}
+function openShift(){
+  if(activeShift()){ alert("Ke një turn të hapur."); return; }
+  const val=parseFloat(prompt("Gjendja fillestare në arkë (Lekë):","0"))||0;
+  const nr=S.nextCash||1;
+  S.cashSessions.push({id:"C"+Date.now(), companyId:companyId(), nr, user:currentUser.username, emri:currentUser.emri, openedAt:new Date().toISOString(), openingCash:val, status:"open"});
+  S.nextCash=nr+1; persist(); render();
+}
+function addCashMove(kind){
+  const sh=activeShift();
+  if(!sh){ alert("Hap turnin më parë."); return; }
+  const amount=parseFloat(prompt(kind==="in"?"Shuma që hyn në arkë:":"Shuma që del nga arka:","0"))||0;
+  if(amount<=0) return;
+  const note=prompt("Shënim:", kind==="in"?"Hyrje cash":"Dalje cash")||"";
+  S.cashMoves.push({id:"CM"+Date.now(), companyId:companyId(), shiftId:sh.id, data:new Date().toISOString(), kind, amount, note, user:currentUser.username});
+  persist(); render();
+}
+function closeShift(){
+  const sh=activeShift();
+  if(!sh){ alert("Nuk ka turn të hapur."); return; }
+  const sales=shiftSales(sh);
+  const cashSales=sales.filter(s=>s.menyra==="Kesh").reduce((a,s)=>a+s.total,0);
+  const cardSales=sales.filter(s=>s.menyra==="Kartë").reduce((a,s)=>a+s.total,0);
+  const moves=shiftCashMoves(sh);
+  const cashIn=moves.filter(m=>m.kind==="in").reduce((a,m)=>a+m.amount,0);
+  const cashOut=moves.filter(m=>m.kind==="out").reduce((a,m)=>a+m.amount,0);
+  const expected=(sh.openingCash||0)+cashSales+cashIn-cashOut;
+  const counted=parseFloat(prompt("Sa cash numërove në arkë?\\nPritet: "+fmt(expected)+" Lekë", expected))||0;
+  sh.status="closed"; sh.closedAt=new Date().toISOString(); sh.cashSales=cashSales; sh.cardSales=cardSales; sh.cashIn=cashIn; sh.cashOut=cashOut; sh.expectedCash=expected; sh.countedCash=counted; sh.diff=counted-expected;
+  persist(); render();
+}
+function arkaLayout(){
+  const open=activeShift();
+  const all=companyCashSessions().slice().reverse();
+  let sales=open?shiftSales(open):[];
+  const cash=sales.filter(s=>s.menyra==="Kesh").reduce((a,s)=>a+s.total,0);
+  const card=sales.filter(s=>s.menyra==="Kartë").reduce((a,s)=>a+s.total,0);
+  const moves=open?shiftCashMoves(open):[];
+  const cin=moves.filter(m=>m.kind==="in").reduce((a,m)=>a+m.amount,0);
+  const cout=moves.filter(m=>m.kind==="out").reduce((a,m)=>a+m.amount,0);
+  const expected=open?(open.openingCash||0)+cash+cin-cout:0;
+  return `<div class="full">
+    <div class="bar">
+      <h1>💰 Arka / Turni</h1>
+      ${open?`<button class="btn ghost" onclick="addCashMove('in')">＋ Hyrje cash</button>
+      <button class="btn ghost" onclick="addCashMove('out')">− Dalje cash</button>
+      <button class="btn" onclick="closeShift()">Mbyll turnin</button>`:`<button class="btn" onclick="openShift()">Hap turnin</button>`}
+    </div>
+    ${open?`<div class="panelbox shift-open" style="margin-bottom:16px">
+      <h3>Turni aktiv — ${esc(open.emri||open.user)}</h3>
+      <div class="stats">
+        <div class="scard"><div class="l">Hapur më</div><div class="v" style="font-size:16px">${new Date(open.openedAt).toLocaleString("sq-AL")}</div></div>
+        <div class="scard"><div class="l">Cash fillestar</div><div class="v">${fmt(open.openingCash)} L</div></div>
+        <div class="scard"><div class="l">Shitje cash</div><div class="v green">${fmt(cash)} L</div></div>
+        <div class="scard"><div class="l">Shitje kartë</div><div class="v blue">${fmt(card)} L</div></div>
+        <div class="scard"><div class="l">Pritet në arkë</div><div class="v gold">${fmt(expected)} L</div></div>
+      </div>
+      <div style="overflow-x:auto"><table>
+        <tr><th>Ora</th><th>Lloji</th><th>Shuma</th><th>Shënim</th></tr>
+        ${moves.slice().reverse().map(m=>`<tr><td>${new Date(m.data).toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit"})}</td><td>${m.kind==="in"?'<span class="tag ok">Hyrje</span>':'<span class="tag zero">Dalje</span>'}</td><td><b>${fmt(m.amount)} L</b></td><td>${esc(m.note||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Nuk ka lëvizje cash.</td></tr>'}
+      </table></div>
+    </div>`:`<div class="empty">Nuk ka turn të hapur. Hape turnin para se të nisësh shitjet.</div>`}
+    <div class="panelbox"><h3>Historiku i turneve</h3>
+      <div style="overflow-x:auto"><table>
+        <tr><th>#</th><th>Operatori</th><th>Hapur</th><th>Mbyllur</th><th>Cash</th><th>Kartë</th><th>Pritej</th><th>Numëruar</th><th>Diferenca</th><th>Statusi</th></tr>
+        ${all.map(c=>`<tr>
+          <td>${c.nr}</td><td>${esc(c.emri||c.user)}</td><td>${new Date(c.openedAt).toLocaleString("sq-AL")}</td>
+          <td>${c.closedAt?new Date(c.closedAt).toLocaleString("sq-AL"):"—"}</td>
+          <td>${fmt(c.cashSales||shiftSales(c).filter(s=>s.menyra==="Kesh").reduce((a,s)=>a+s.total,0))} L</td>
+          <td>${fmt(c.cardSales||shiftSales(c).filter(s=>s.menyra==="Kartë").reduce((a,s)=>a+s.total,0))} L</td>
+          <td>${c.expectedCash!==undefined?fmt(c.expectedCash)+" L":"—"}</td>
+          <td>${c.countedCash!==undefined?fmt(c.countedCash)+" L":"—"}</td>
+          <td style="font-weight:800;color:${(c.diff||0)<0?'var(--bad)':'var(--ok)'}">${c.diff!==undefined?fmt(c.diff)+" L":"—"}</td>
+          <td>${c.status==="open"?'<span class="tag ok">Hapur</span>':'<span class="tag gri">Mbyllur</span>'}</td>
+        </tr>`).join("")||'<tr><td colspan="10" class="empty">Ende asnjë turn.</td></tr>'}
+      </table></div>
+    </div>
+  </div>`;
+}
+
+/* =================== ARTIKUJT =================== */
+function artikujLayout(){
+  return `<div class="full">
+    <div class="bar">
+      <h1>📦 Artikujt (${companyProducts().length})</h1>
+      <input class="search" id="art-search" placeholder="🔍 Kërko…" oninput="renderArtTable()">
+      <button class="btn ghost sm" onclick="openModal('m-import')">⬆ Import CSV</button>
+      <button class="btn ghost sm" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn ghost sm" onclick="backupJSON()">💾 Backup</button>
+      <button class="btn ghost sm" onclick="document.getElementById('rst-file').click()">♻ Rikthe</button>
+      <input type="file" id="rst-file" accept=".json" style="display:none" onchange="restoreJSON(this)">
+      <button class="btn ghost sm" onclick="openSettings()">⚙ Biznesi</button>
+      <button class="btn" onclick="openArtModal()">＋ Artikull</button>
+    </div>
+    <div style="overflow-x:auto"><table id="art-table"></table></div>
+  </div>`;
+}
+function renderArtTable(){
+  const el=document.getElementById("art-table"); if(!el) return;
+  const q=(document.getElementById("art-search")?.value||"").toLowerCase();
+  const list=companyProducts().filter(p=>p.emri.toLowerCase().includes(q)||String(p.barkod).includes(q)||(p.kat||"").toLowerCase().includes(q));
+  el.innerHTML=`
+   <tr><th>Emri</th><th>Kategoria</th><th>Ambienti</th><th>Barkodi</th><th>Çmimi</th><th>Kosto</th><th>Stoku</th><th></th></tr>
+   ${list.map(p=>`<tr>
+     <td><b>${esc(p.emri)}</b></td><td>${esc(p.kat||"—")}</td>
+     <td>${({bar:"🍸 Bar",market:"🛒 Market",sherbim:"🛠 Shërbime"})[p.mode]}</td>
+     <td style="color:var(--ink2)">${esc(p.barkod||"—")}</td>
+     <td><b>${fmt(p.cmimi)} L</b></td><td>${fmt(p.kosto||0)} L</td>
+     <td>${p.pafund?'<span class="tag ok">∞</span>':fmt(p.stok)+" "+p.njesi}</td>
+     <td style="white-space:nowrap">
+       <button class="ico" title="Kartela" onclick="view='raporte';subtab='kartela';kartPid=${p.id};setActiveNav();render()">📑</button>
+       <button class="ico" onclick="openArtModal(${p.id})">✏️</button>
+       <button class="ico del" onclick="delArtikull(${p.id})">🗑</button>
+     </td></tr>`).join("")}`;
+}
+function openArtModal(id){
+  const p=id?companyProducts().find(x=>x.id===id):null;
+  document.getElementById("m-art-title").textContent=p?"Ndrysho artikullin":"Artikull i ri";
+  document.getElementById("a-id").value=p?p.id:"";
+  document.getElementById("a-emri").value=p?p.emri:"";
+  document.getElementById("a-barkod").value=p?p.barkod:"";
+  document.getElementById("a-kat").value=p?p.kat:"";
+  document.getElementById("a-cmim").value=p?p.cmimi:"";
+  document.getElementById("a-kosto").value=p?(p.kosto||""):"";
+  document.getElementById("a-stok").value=p?p.stok:"";
+  document.getElementById("a-njesi").value=p?p.njesi:"copë";
+  document.getElementById("a-mode").value=p?p.mode:"bar";
+  document.getElementById("a-pafund").checked=p?!!p.pafund:false;
+  document.getElementById("katlist").innerHTML=[...new Set(companyProducts().map(x=>x.kat).filter(Boolean))].map(k=>`<option value="${esc(k)}">`).join("");
+  openModal("m-art");
+}
+function saveArtikull(){
+  const emri=document.getElementById("a-emri").value.trim();
+  const cmimi=parseFloat(document.getElementById("a-cmim").value);
+  if(!emri||isNaN(cmimi)){ alert("Plotëso emrin dhe çmimin."); return; }
+  const id=document.getElementById("a-id").value;
+  const data={
+    emri,cmimi,
+    barkod:document.getElementById("a-barkod").value.trim(),
+    kat:document.getElementById("a-kat").value.trim()||"Pa kategori",
+    kosto:parseFloat(document.getElementById("a-kosto").value)||0,
+    stok:parseFloat(document.getElementById("a-stok").value)||0,
+    njesi:document.getElementById("a-njesi").value,
+    mode:document.getElementById("a-mode").value,
+    pafund:document.getElementById("a-pafund").checked
+  };
+  if(id){
+    const p=companyProducts().find(x=>x.id==id);
+    const diff=data.stok-p.stok;
+    Object.assign(p,data);
+    if(diff!==0&&!p.pafund) addMove(p.id,"Korrigjim",diff,"Ndryshim artikulli");
+  } else {
+    const np={id:S.nextId++,companyId:companyId(),...data};
+    S.products.push(np);
+    if(!np.pafund&&np.stok>0) addMove(np.id,"Gjendje fillestare",np.stok,"—");
+  }
+  persist(); closeModal("m-art"); renderArtTable();
+}
+function delArtikull(id){
+  if(!confirm("Ta fshij këtë artikull?")) return;
+  S.products=S.products.filter(p=>p.id!==id); persist(); renderArtTable();
+}
+
+/* ---- Export / Import ---- */
+function exportCSV(){
+  let csv="Emri,Kategoria,Ambienti,Barkodi,Cmimi,Kosto,Stoku,Njesia\n";
+  companyProducts().forEach(p=>{ csv+=`"${p.emri.replace(/"/g,'""')}","${(p.kat||"").replace(/"/g,'""')}",${p.mode},"${p.barkod||""}",${p.cmimi},${p.kosto||0},${p.stok},${p.njesi}\n`; });
+  dl(csv,"artikujt.csv","text/csv");
+}
+function backupJSON(){ dl(JSON.stringify(S,null,1),"pos-backup-"+today()+".json","application/json"); }
+function restoreJSON(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+      const d=JSON.parse(r.result);
+      if(!d.products||!d.users) throw 0;
+      if(confirm("Të zëvendësohen TË GJITHA të dhënat me backup-in?")){ S=d; migrate(); persist(); alert("U rikthye me sukses. Hyr përsëri."); logout(); }
+    }catch(e){ alert("Skedar backup i pavlefshëm."); } };
+  r.readAsText(f); inp.value="";
+}
+function dl(content,name,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click();
+}
+function parseCSV(text){
+  const rows=[]; let row=[],cur="",inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; } else cur+=c; }
+    else if(c==='"') inQ=true;
+    else if(c===","){ row.push(cur);cur=""; }
+    else if(c==="\n"||c==="\r"){ if(cur!==""||row.length){row.push(cur);rows.push(row);row=[];cur="";} if(c==="\r"&&text[i+1]==="\n")i++; }
+    else cur+=c;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+function doImport(){
+  const f=document.getElementById("imp-file").files[0];
+  if(!f){ alert("Zgjidh skedarin CSV."); return; }
+  const r=new FileReader();
+  r.onload=()=>{
+    const rows=parseCSV(r.result);
+    if(rows.length<2){ alert("CSV bosh."); return; }
+    const h=rows[0].map(x=>x.trim().toLowerCase());
+    const ix=n=>h.findIndex(x=>x.startsWith(n));
+    const iE=ix("emri"),iK=ix("kategoria"),iA=ix("ambienti"),iB=ix("barkod"),iC=ix("cmimi"),iKo=ix("kosto"),iS=ix("stoku"),iN=ix("njesia");
+    if(iE<0||iC<0){ alert("Mungojnë kolonat Emri / Cmimi."); return; }
+    let nu=0,upd=0;
+    for(const row of rows.slice(1)){
+      const emri=(row[iE]||"").trim(); if(!emri) continue;
+      const barkod=iB>=0?(row[iB]||"").trim():"";
+      const data={
+        emri, barkod,
+        kat:iK>=0?(row[iK]||"Pa kategori").trim():"Pa kategori",
+        mode:iA>=0&&["bar","market","sherbim"].includes((row[iA]||"").trim().toLowerCase())?(row[iA]).trim().toLowerCase():"market",
+        cmimi:parseFloat(row[iC])||0,
+        kosto:iKo>=0?(parseFloat(row[iKo])||0):0,
+        stok:iS>=0?(parseFloat(row[iS])||0):0,
+        njesi:iN>=0?((row[iN]||"copë").trim()||"copë"):"copë",
+        pafund:false
+      };
+      const ex=companyProducts().find(p=>(barkod&&p.barkod===barkod)||p.emri.toLowerCase()===emri.toLowerCase());
+      if(ex){
+        const diff=data.stok-ex.stok;
+        Object.assign(ex,data); upd++;
+        if(diff!==0) addMove(ex.id,"Korrigjim",diff,"Import CSV");
+      } else {
+        const np={id:S.nextId++,companyId:companyId(),...data};
+        S.products.push(np); nu++;
+        if(np.stok>0) addMove(np.id,"Gjendje fillestare",np.stok,"Import CSV");
+      }
+    }
+    persist(); closeModal("m-import");
+    alert(`Importi mbaroi: ${nu} të rinj, ${upd} të përditësuar.`);
+    renderArtTable();
+  };
+  r.readAsText(f);
+}
+
+/* =================== INVENTARI =================== */
+function inventarLayout(){
+  const tracked=companyProducts().filter(p=>!p.pafund);
+  const vlera=tracked.reduce((s,p)=>s+(p.kosto||0)*p.stok,0);
+  const vleraSh=tracked.reduce((s,p)=>s+p.cmimi*p.stok,0);
+  const low=tracked.filter(p=>p.stok>0&&p.stok<=5).length;
+  const zero=tracked.filter(p=>p.stok<=0).length;
+  return `<div class="full">
+    <div class="bar"><h1>📊 Inventari</h1>
+      <button class="btn ghost sm" onclick="view='blerje';setActiveNav();render()">📥 Fletë hyrje e re</button>
+      <button class="btn ghost sm" onclick="exportCSV()">⬇ Eksporto CSV</button>
+    </div>
+    <div class="stats">
+      <div class="scard"><div class="l">Vlera me kosto</div><div class="v gold">${fmt(vlera)} L</div></div>
+      <div class="scard"><div class="l">Vlera me çmim shitje</div><div class="v green">${fmt(vleraSh)} L</div></div>
+      <div class="scard"><div class="l">Stok i ulët (≤5)</div><div class="v" style="color:#a86a1f">${low}</div></div>
+      <div class="scard"><div class="l">Të mbaruar</div><div class="v red">${zero}</div></div>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <tr><th>Artikulli</th><th>Ambienti</th><th>Stoku</th><th>Gjendja</th><th>Vlera (kosto)</th><th></th></tr>
+      ${tracked.slice().sort((a,b)=>a.stok-b.stok).map(p=>{
+        const tag=p.stok<=0?'<span class="tag zero">Mbaruar</span>':p.stok<=5?'<span class="tag low">I ulët</span>':'<span class="tag ok">Në rregull</span>';
+        return `<tr><td><b>${esc(p.emri)}</b></td>
+        <td>${({bar:"🍸 Bar",market:"🛒 Market",sherbim:"🛠"})[p.mode]}</td>
+        <td><b>${fmt(p.stok)}</b> ${p.njesi}</td><td>${tag}</td>
+        <td>${fmt((p.kosto||0)*p.stok)} L</td>
+        <td style="white-space:nowrap">
+          <button class="btn ghost sm" onclick="openStok(${p.id})">± Rregullo</button>
+          <button class="ico" title="Kartela" onclick="view='raporte';subtab='kartela';kartPid=${p.id};setActiveNav();render()">📑</button>
+        </td></tr>`;
+      }).join("")}
+    </table></div>
+  </div>`;
+}
+function openStok(id){
+  const p=companyProducts().find(x=>x.id===id);
+  document.getElementById("m-stok-title").textContent="Rregullo stokun — "+p.emri+" (tani: "+fmt(p.stok)+")";
+  document.getElementById("s-id").value=id;
+  document.getElementById("s-qty").value="";
+  openModal("m-stok");
+}
+function saveStok(){
+  const id=document.getElementById("s-id").value;
+  const q=parseFloat(document.getElementById("s-qty").value);
+  if(isNaN(q)||q===0){ alert("Shkruaj sasinë."); return; }
+  const p=companyProducts().find(x=>x.id==id);
+  p.stok=Math.max(0,p.stok+q);
+  addMove(p.id,"Korrigjim",q,document.getElementById("s-arsye").value);
+  persist(); closeModal("m-stok"); render();
+}
+
+/* =================== BLERJE / FLETË HYRJE =================== */
+let blRows=0;
+function blerjeTab(){
+  if(subtab==="lista") return blerjeLista();
+  blRows=0;
+  const furn=companyPartners().filter(p=>p.tip==="furnitor");
+  return `<div class="full">
+    <div class="subtabs">
+      <button class="active">📥 Fletë hyrje e re</button>
+      <button onclick="subtab='lista';render()">📋 Lista e blerjeve (${companyPurchases().length})</button>
+    </div>
+    <div class="inv-wrap">
+      <div class="panelbox"><h3>Furnitori & dokumenti</h3>
+        <div class="frow"><label>Furnitori *</label>
+          <select id="b-furnitor">${furn.map(f=>`<option value="${f.id}">${esc(f.emri)}</option>`).join("")}<option value="0">— Furnitor i ri (shtoje te 🤝 Partnerë) —</option></select>
+        </div>
+        <div class="f2">
+          <div class="frow"><label>Nr. faturës së furnitorit</label><input id="b-nrdok" placeholder="opsional"></div>
+          <div class="frow"><label>Data</label><input id="b-data" type="date" value="${today()}"></div>
+        </div>
+        <div class="frow"><label>Shënim</label><input id="b-note" placeholder="opsional"></div>
+        <p style="font-size:13px;color:var(--ink2)">Çdo rresht <b>shton stokun</b> dhe përditëson koston e artikullit. Lëvizja regjistrohet në kartelën e artikullit.</p>
+      </div>
+      <div class="panelbox"><h3>Artikujt që hyjnë</h3>
+        <div class="inv-items" id="bl-items">
+          <div class="row" style="color:var(--ink2);font-size:12px"><span>Artikulli</span><span>Sasia</span><span>Kosto/njësi</span><span></span></div>
+        </div>
+        <button class="btn ghost sm" style="margin-top:6px" onclick="blAddRow()">＋ Shto rresht</button>
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px" id="bl-tot"></div>
+        <button class="btn" style="width:100%;margin-top:12px;padding:14px" onclick="savePurchase()">✓ Regjistro hyrjen & Printo</button>
+      </div>
+    </div>
+  </div>`;
+}
+function blAddRow(){
+  blRows++;
+  const box=document.getElementById("bl-items"); if(!box) return;
+  const div=document.createElement("div"); div.className="row";
+  div.innerHTML=`<input list="prodlist-all" placeholder="Artikulli…" class="bl-emri" oninput="blAutofill(this)">
+    <input type="number" value="1" min="0" step="0.01" class="bl-qty" oninput="blTotals()">
+    <input type="number" placeholder="kosto" min="0" step="0.01" class="bl-kosto" oninput="blTotals()">
+    <button class="ico del" onclick="this.parentElement.remove();blTotals()">✕</button>`;
+  box.appendChild(div); ensureProdList(); blTotals();
+}
+function ensureProdList(){
+  let dl=document.getElementById("prodlist-all");
+  if(!dl){ dl=document.createElement("datalist"); dl.id="prodlist-all"; document.body.appendChild(dl); }
+  dl.innerHTML=companyProducts().map(p=>`<option value="${esc(p.emri)}">`).join("");
+}
+function blAutofill(inp){
+  const p=companyProducts().find(x=>x.emri===inp.value);
+  if(p) inp.parentElement.querySelector(".bl-kosto").value=p.kosto||"";
+  blTotals();
+}
+function blItems(){
+  return [...document.querySelectorAll("#bl-items .row")].slice(1).map(r=>({
+    emri:r.querySelector(".bl-emri")?.value.trim(),
+    qty:parseFloat(r.querySelector(".bl-qty")?.value)||0,
+    kosto:parseFloat(r.querySelector(".bl-kosto")?.value)||0
+  })).filter(i=>i.emri&&i.qty>0);
+}
+function blTotals(){
+  const items=blItems();
+  const tot=items.reduce((s,i)=>s+i.qty*i.kosto,0);
+  const el=document.getElementById("bl-tot");
+  if(el) el.innerHTML=`<div class="trow"><span>Artikuj</span><span>${items.length}</span></div>
+    <div class="trow big"><span>VLERA E BLERJES</span><span>${fmt(tot)} Lekë</span></div>`;
+  return {items,tot};
+}
+function savePurchase(){
+  const {items,tot}=blTotals();
+  if(!items.length){ alert("Shto të paktën një artikull."); return; }
+  const fid=parseInt(document.getElementById("b-furnitor").value)||0;
+  const furn=companyPartners().find(p=>p.id===fid);
+  if(!furn){ alert("Zgjidh një furnitor (ose krijoje te 🤝 Partnerë)."); return; }
+  const nr="FH-"+String(S.nextHyrje).padStart(4,"0");
+  const pur={id:"P"+Date.now(), companyId:companyId(), nr, data:document.getElementById("b-data").value||today(),
+    furnitorId:furn.id, furnitor:furn.emri, nrDok:document.getElementById("b-nrdok").value.trim(),
+    note:document.getElementById("b-note").value.trim(), items:[], total:tot, user:currentUser.username};
+  for(const it of items){
+    let p=companyProducts().find(x=>x.emri.toLowerCase()===it.emri.toLowerCase());
+    if(!p){
+      p={id:S.nextId++,companyId:companyId(),emri:it.emri,kat:"Pa kategori",cmimi:it.kosto*1.3,kosto:it.kosto,stok:0,njesi:"copë",mode:"market",barkod:"",pafund:false};
+      S.products.push(p);
+    }
+    p.stok=(p.stok||0)+it.qty;
+    if(it.kosto>0) p.kosto=it.kosto;
+    addMove(p.id,"Hyrje",it.qty,nr+(pur.nrDok?" / "+pur.nrDok:""),furn.emri);
+    pur.items.push({pid:p.id,emri:p.emri,qty:it.qty,kosto:it.kosto});
+  }
+  S.purchases.push(pur); S.nextHyrje++; persist();
+  printPurchase(pur);
+  subtab="lista"; render();
+}
+function blerjeLista(){
+  return `<div class="full">
+    <div class="subtabs">
+      <button onclick="subtab='';render()">📥 Fletë hyrje e re</button>
+      <button class="active">📋 Lista e blerjeve (${companyPurchases().length})</button>
+    </div>
+    <div class="panelbox">
+    <div style="overflow-x:auto"><table>
+      <tr><th>Nr.</th><th>Data</th><th>Furnitori</th><th>Dok. furnitori</th><th>Artikuj</th><th>Vlera</th><th>Op.</th><th></th></tr>
+      ${companyPurchases().slice().reverse().map(p=>`<tr>
+        <td><b>${p.nr}</b></td><td>${p.data}</td><td>${esc(p.furnitor)}</td><td>${esc(p.nrDok||"—")}</td>
+        <td style="color:var(--ink2);max-width:300px">${p.items.map(i=>esc(i.emri)+" ×"+fmt(i.qty)).join(", ")}</td>
+        <td><b>${fmt(p.total)} L</b></td><td>${esc(p.user||"")}</td>
+        <td><button class="ico" onclick="reprintPurchase('${p.id}')">🖨</button></td>
+      </tr>`).join("")||'<tr><td colspan="8" class="empty">Ende asnjë blerje.</td></tr>'}
+    </table></div></div>
+  </div>`;
+}
+function reprintPurchase(id){ const p=companyPurchases().find(x=>x.id===id); if(p) printPurchase(p); }
+function printPurchase(pur){
+  const st=S.settings;
+  document.getElementById("print-area").innerHTML=`
+  <div class="invoiceA4">
+    <div class="ihead">
+      <div><h1>FLETË HYRJE</h1><div>Nr. ${pur.nr}</div><div>Data: ${pur.data}</div>${pur.nrDok?`<div>Fatura e furnitorit: ${esc(pur.nrDok)}</div>`:""}</div>
+      <div style="text-align:right"><b style="font-size:16px">${esc(st.emri)}</b><br>${st.nipt?"NIPT: "+esc(st.nipt)+"<br>":""}${st.adresa?esc(st.adresa)+"<br>":""}${st.tel?"Tel: "+esc(st.tel):""}</div>
+    </div>
+    <div style="border:1px solid #444;padding:8px;margin-bottom:6px"><b>Furnitori:</b> ${esc(pur.furnitor)}</div>
+    <table>
+      <tr><th>#</th><th>Artikulli</th><th>Sasia</th><th>Kosto/njësi</th><th>Vlera</th></tr>
+      ${pur.items.map((i,x)=>`<tr><td>${x+1}</td><td>${esc(i.emri)}</td><td>${fmt(i.qty)}</td><td>${fmt(i.kosto)}</td><td>${fmt(i.qty*i.kosto)}</td></tr>`).join("")}
+      <tr><td colspan="4" style="text-align:right"><b>TOTALI</b></td><td><b>${fmt(pur.total)} Lekë</b></td></tr>
+    </table>
+    ${pur.note?`<p style="margin-top:8px">Shënim: ${esc(pur.note)}</p>`:""}
+    <div style="display:flex;justify-content:space-between;margin-top:50px">
+      <div style="text-align:center">__________________<br>Dorëzoi (furnitori)</div>
+      <div style="text-align:center">__________________<br>Pranoi (magazinieri)</div>
+    </div>
+  </div>`;
+  setTimeout(()=>window.print(),120);
+}
+
+/* =================== FATURA B2B =================== */
+let invRows=0;
+function invoiceTab(){
+  if(subtab==="lista") return invoiceLista();
+  invRows=0;
+  const kl=companyPartners().filter(p=>p.tip==="klient");
+  return `<div class="full">
+    <div class="subtabs">
+      <button class="active">🧾 Faturë e re</button>
+      <button onclick="subtab='lista';render()">📋 Lista e faturave (${companyInvoices().length})</button>
+    </div>
+    <div class="inv-wrap">
+      <div class="panelbox"><h3>Blerësi</h3>
+        <div class="frow"><label>Klient nga regjistri</label>
+          <select id="i-partner" onchange="invFillClient()">
+            <option value="">— Shkruaj manualisht —</option>
+            ${kl.map(k=>`<option value="${k.id}">${esc(k.emri)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="frow"><label>Emri i klientit / biznesit *</label><input id="i-emri" placeholder="p.sh. Alfa shpk"></div>
+        <div class="f2">
+          <div class="frow"><label>NIPT</label><input id="i-nipt"></div>
+          <div class="frow"><label>Telefon</label><input id="i-tel"></div>
+        </div>
+        <div class="frow"><label>Adresa</label><input id="i-adresa"></div>
+        <div class="frow"><label>Shënim në faturë</label><textarea id="i-note" rows="2" placeholder="opsional"></textarea></div>
+        <div class="frow"><label><input type="checkbox" id="i-zbrit" checked style="width:auto;margin-right:6px">Zbrit sasitë nga stoku (për artikujt që ekzistojnë)</label></div>
+      </div>
+      <div class="panelbox"><h3>Artikujt e faturës</h3>
+        <div class="inv-items" id="inv-items">
+          <div class="row" style="color:var(--ink2);font-size:12px"><span>Përshkrimi</span><span>Sasia</span><span>Çmimi</span><span></span></div>
+        </div>
+        <button class="btn ghost sm" style="margin-top:6px" onclick="invAddRow()">＋ Shto rresht</button>
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px" id="inv-tot"></div>
+        <button class="btn" style="width:100%;margin-top:12px;padding:14px" onclick="printInvoice()">✓ Regjistro faturën</button>
+      </div>
+    </div>
+  </div>`;
+}
+function invFillClient(){
+  const id=parseInt(document.getElementById("i-partner").value);
+  const k=companyPartners().find(p=>p.id===id); if(!k) return;
+  document.getElementById("i-emri").value=k.emri;
+  document.getElementById("i-nipt").value=k.nipt||"";
+  document.getElementById("i-tel").value=k.tel||"";
+  document.getElementById("i-adresa").value=k.adresa||"";
+}
+function invAddRow(){
+  invRows++;
+  const box=document.getElementById("inv-items"); if(!box) return;
+  const div=document.createElement("div"); div.className="row";
+  div.innerHTML=`<input list="prodlist-all" placeholder="Artikull ose shërbim…" oninput="invAutofill(this)" class="ir-emri">
+    <input type="number" value="1" min="0" step="0.01" class="ir-qty" oninput="invTotals()">
+    <input type="number" placeholder="0" min="0" step="0.01" class="ir-cmim" oninput="invTotals()">
+    <button class="ico del" onclick="this.parentElement.remove();invTotals()">✕</button>`;
+  box.appendChild(div); ensureProdList(); invTotals();
+}
+function invAutofill(inp){
+  const p=companyProducts().find(x=>x.emri===inp.value);
+  if(p) inp.parentElement.querySelector(".ir-cmim").value=p.cmimi;
+  invTotals();
+}
+function invItems(){
+  return [...document.querySelectorAll("#inv-items .row")].slice(1).map(r=>({
+    emri:r.querySelector(".ir-emri")?.value.trim(),
+    qty:parseFloat(r.querySelector(".ir-qty")?.value)||0,
+    cmimi:parseFloat(r.querySelector(".ir-cmim")?.value)||0
+  })).filter(i=>i.emri&&i.qty>0);
+}
+function invTotals(){
+  const items=invItems(), st=S.settings;
+  const sub=items.reduce((s,i)=>s+i.qty*i.cmimi,0);
+  let pa,tvsh,tot;
+  if(st.perfshire==="po"){ tot=sub; pa=tot/(1+st.tvsh/100); tvsh=tot-pa; }
+  else { pa=sub; tvsh=sub*st.tvsh/100; tot=sub+tvsh; }
+  const el=document.getElementById("inv-tot");
+  if(el) el.innerHTML=`<div class="trow"><span>Pa TVSH</span><span>${fmt(pa)} L</span></div>
+    <div class="trow"><span>TVSH ${st.tvsh}%</span><span>${fmt(tvsh)} L</span></div>
+    <div class="trow big"><span>TOTALI</span><span>${fmt(tot)} Lekë</span></div>`;
+  return {items,pa,tvsh,tot};
+}
+function printInvoice(){
+  const {items,pa,tvsh,tot}=invTotals();
+  const emri=document.getElementById("i-emri").value.trim();
+  if(!emri||!items.length){ alert("Plotëso emrin e klientit dhe të paktën një artikull."); return; }
+  const nr=String(S.nextFat).padStart(4,"0")+"/"+new Date().getFullYear();
+  const inv={id:"F"+Date.now(), companyId:companyId(), nr, data:new Date().toISOString(),
+    klient:{emri,nipt:document.getElementById("i-nipt").value,tel:document.getElementById("i-tel").value,adresa:document.getElementById("i-adresa").value},
+    items,pa,tvsh,tot,note:document.getElementById("i-note").value,user:currentUser.username};
+  if(document.getElementById("i-zbrit").checked){
+    for(const it of items){
+      const p=companyProducts().find(x=>x.emri.toLowerCase()===it.emri.toLowerCase());
+      if(p&&!p.pafund){ p.stok=Math.max(0,p.stok-it.qty); addMove(p.id,"Shitje (Faturë)",-it.qty,"Faturë "+nr,emri); }
+    }
+  }
+  S.invoices.push(inv); S.nextFat++; persist();
+  showInvoiceRegistered(inv);
+}
+function showInvoiceRegistered(inv){
+  document.getElementById("ok-inv-id").value = inv.id;
+  document.getElementById("ok-inv-nr").textContent = inv.nr;
+  document.getElementById("ok-inv-klient").textContent = inv.klient.emri || "—";
+  document.getElementById("ok-inv-total").textContent = fmt(inv.tot)+" Lekë";
+  openModal("m-inv-ok");
+}
+function printRegisteredInvoice(){
+  const id=document.getElementById("ok-inv-id").value;
+  const inv=companyInvoices().find(x=>x.id===id);
+  if(!inv){ alert("Fatura nuk u gjet."); return; }
+  renderInvoicePrint(inv);
+}
+function closeInvoiceOk(goList){
+  closeModal("m-inv-ok");
+  if(goList){ subtab="lista"; render(); }
+}
+function reprintInvoice(id){ const i=companyInvoices().find(x=>x.id===id); if(i) renderInvoicePrint(i); }
+function renderInvoicePrint(inv){
+  const st=S.settings;
+  document.getElementById("print-area").innerHTML=`
+  <div class="invoiceA4">
+    <div class="ihead">
+      <div><h1>FATURË</h1><div>Nr. ${inv.nr}</div><div>Data: ${new Date(inv.data).toLocaleDateString("sq-AL")}</div></div>
+      <div style="text-align:right"><b style="font-size:16px">${esc(st.emri)}</b><br>${st.nipt?"NIPT: "+esc(st.nipt)+"<br>":""}${st.adresa?esc(st.adresa)+"<br>":""}${st.tel?"Tel: "+esc(st.tel):""}</div>
+    </div>
+    <div style="border:1px solid #444;padding:8px;margin-bottom:6px">
+      <b>Blerësi:</b> ${esc(inv.klient.emri)}
+      ${inv.klient.nipt?" · NIPT: "+esc(inv.klient.nipt):""}${inv.klient.adresa?" · "+esc(inv.klient.adresa):""}${inv.klient.tel?" · Tel: "+esc(inv.klient.tel):""}
+    </div>
+    <table>
+      <tr><th>#</th><th>Përshkrimi</th><th>Sasia</th><th>Çmimi</th><th>Vlera</th></tr>
+      ${inv.items.map((i,x)=>`<tr><td>${x+1}</td><td>${esc(i.emri)}</td><td>${fmt(i.qty)}</td><td>${fmt(i.cmimi)}</td><td>${fmt(i.qty*i.cmimi)}</td></tr>`).join("")}
+      <tr><td colspan="4" style="text-align:right">Vlera pa TVSH</td><td>${fmt(inv.pa)} L</td></tr>
+      <tr><td colspan="4" style="text-align:right">TVSH ${st.tvsh}%</td><td>${fmt(inv.tvsh)} L</td></tr>
+      <tr><td colspan="4" style="text-align:right"><b>TOTALI</b></td><td><b>${fmt(inv.tot)} Lekë</b></td></tr>
+    </table>
+    ${inv.note?`<p style="margin-top:8px">Shënim: ${esc(inv.note)}</p>`:""}
+    <div style="display:flex;justify-content:space-between;margin-top:50px">
+      <div style="text-align:center">__________________<br>Shitësi</div>
+      <div style="text-align:center">__________________<br>Blerësi</div>
+    </div>
+  </div>`;
+  setTimeout(()=>window.print(),120);
+}
+function invoiceLista(){
+  return `<div class="full">
+    <div class="subtabs">
+      <button onclick="subtab='';render()">🧾 Faturë e re</button>
+      <button class="active">📋 Lista e faturave (${companyInvoices().length})</button>
+    </div>
+    <div class="panelbox">
+    <div style="overflow-x:auto"><table>
+      <tr><th>Nr.</th><th>Data</th><th>Klienti</th><th>NIPT</th><th>Artikuj</th><th>Totali</th><th>Op.</th><th></th></tr>
+      ${companyInvoices().slice().reverse().map(i=>`<tr>
+        <td><b>${i.nr}</b></td><td>${new Date(i.data).toLocaleDateString("sq-AL")}</td>
+        <td>${esc(i.klient.emri)}</td><td>${esc(i.klient.nipt||"—")}</td>
+        <td style="color:var(--ink2);max-width:280px">${i.items.map(x=>esc(x.emri)+" ×"+fmt(x.qty)).join(", ")}</td>
+        <td><b>${fmt(i.tot)} L</b></td><td>${esc(i.user||"")}</td>
+        <td><button class="btn ghost sm" onclick="reprintInvoice('${i.id}')">🖨 Printo</button></td>
+      </tr>`).join("")||'<tr><td colspan="8" class="empty">Ende asnjë faturë.</td></tr>'}
+    </table></div></div>
+  </div>`;
+}
+
+/* =================== RAPORTET =================== */
+let kartPid=0;
+function raporteTab(){
+  if(!subtab) subtab="permbledhje";
+  const tabs=[["permbledhje","📈 Përmbledhje"],["magazine","🏬 Gjendje magazine"],["kartela","📑 Kartela artikullit"],["shitjet","🧾 Shitjet"],["arka","💰 Arka"]];
+  return `<div class="full">
+    <div class="subtabs">${tabs.map(t=>`<button class="${subtab===t[0]?'active':''}" onclick="subtab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
+    <div id="rep-body"></div>
+  </div>`;
+}
+function renderReport(){
+  const el=document.getElementById("rep-body"); if(!el) return;
+  if(subtab==="permbledhje") el.innerHTML=repPermbledhje();
+  else if(subtab==="magazine") el.innerHTML=repMagazine();
+  else if(subtab==="kartela") el.innerHTML=repKartela();
+  else if(subtab==="shitjet") el.innerHTML=repShitjet();
+  else if(subtab==="arka") el.innerHTML=repArka();
+}
+let rNga=daysAgo(6), rDeri=today();
+function dateFilterBar(fn){
+  return `<div class="bar" style="margin-bottom:14px">
+    <label style="font-size:13px;color:var(--ink2)">Nga <input type="date" value="${rNga}" style="width:auto" onchange="rNga=this.value;${fn}()"></label>
+    <label style="font-size:13px;color:var(--ink2)">Deri <input type="date" value="${rDeri}" style="width:auto" onchange="rDeri=this.value;${fn}()"></label>
+    <button class="btn ghost sm" onclick="rNga=today();rDeri=today();${fn}()">Sot</button>
+    <button class="btn ghost sm" onclick="rNga=daysAgo(6);rDeri=today();${fn}()">7 ditë</button>
+    <button class="btn ghost sm" onclick="rNga=daysAgo(29);rDeri=today();${fn}()">30 ditë</button>
+  </div>`;
+}
+function salesInRange(){ return companySales().filter(s=>{ const d=s.data.slice(0,10); return d>=rNga&&d<=rDeri; }); }
+function hbars(obj,cls){
+  const max=Math.max(1,...Object.values(obj));
+  const ent=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return ent.length?ent.map(([k,v])=>`<div class="hbar ${cls||''}"><div class="ht"><span>${esc(k)}</span><b>${fmt(v)} L</b></div><div class="hr"><div class="hf" style="width:${v/max*100}%"></div></div></div>`).join(""):'<div class="empty" style="padding:12px">Asnjë e dhënë.</div>';
+}
+function refreshPermbledhje(){ document.getElementById("rep-body").innerHTML=repPermbledhje(); }
+function repPermbledhje(){
+  const sales=salesInRange();
+  const tot=sales.reduce((s,x)=>s+x.total,0);
+  const kesh=sales.filter(s=>s.menyra==="Kesh").reduce((s,x)=>s+x.total,0);
+  const karte=tot-kesh;
+  // fitimi i përafërt (çmim - kosto)
+  let fitim=0;
+  sales.forEach(s=>s.items.forEach(i=>{ const p=companyProducts().find(x=>x.id===i.pid); fitim+=(i.cmimi-(p?p.kosto||0:0))*i.qty; }));
+  const blerje=companyPurchases().filter(p=>p.data>=rNga&&p.data<=rDeri).reduce((s,p)=>s+p.total,0);
+  // chart sipas ditëve
+  const days=[]; const d0=new Date(rNga), d1=new Date(rDeri);
+  for(let d=new Date(d0); d<=d1 && days.length<31; d.setDate(d.getDate()+1)) days.push(d.toISOString().slice(0,10));
+  const byDay={}; days.forEach(d=>byDay[d]=0);
+  sales.forEach(s=>{ const d=s.data.slice(0,10); if(byDay[d]!==undefined) byDay[d]+=s.total; });
+  const maxD=Math.max(1,...Object.values(byDay));
+  const byMode={},byUser={},cnt={},cntVal={};
+  sales.forEach(s=>{ byMode[s.mode]=(byMode[s.mode]||0)+s.total; byUser[s.user||"?"]=(byUser[s.user||"?"]||0)+s.total;
+    s.items.forEach(i=>{ cnt[i.emri]=(cnt[i.emri]||0)+i.qty; cntVal[i.emri]=(cntVal[i.emri]||0)+i.qty*i.cmimi; }); });
+  return `
+    ${dateFilterBar("refreshPermbledhje")}
+    <div class="stats">
+      <div class="scard"><div class="l">Xhiro shitje</div><div class="v gold">${fmt(tot)} L</div></div>
+      <div class="scard"><div class="l">Kuponë</div><div class="v">${sales.length}</div></div>
+      <div class="scard"><div class="l">Fitim i përafërt</div><div class="v green">${fmt(fitim)} L</div></div>
+      <div class="scard"><div class="l">Blerje (hyrje)</div><div class="v red">${fmt(blerje)} L</div></div>
+      <div class="scard"><div class="l">Kesh</div><div class="v">${fmt(kesh)} L</div></div>
+      <div class="scard"><div class="l">Kartë</div><div class="v blue">${fmt(karte)} L</div></div>
+    </div>
+    <div class="panelbox" style="margin-bottom:16px"><h3>Xhiro sipas ditëve</h3>
+      <div class="chart">${days.map(d=>{
+        const v=byDay[d];
+        return `<div class="col"><div class="b" style="height:${Math.max(2,v/maxD*100)}%">${v?`<span class="tip">${fmt(v)}</span>`:""}</div><span class="lb">${d.slice(8,10)}/${d.slice(5,7)}</span></div>`;
+      }).join("")}</div>
+    </div>
+    <div class="inv-wrap">
+      <div class="panelbox"><h3>Sipas ambientit</h3>${hbars(byMode)}</div>
+      <div class="panelbox"><h3>Sipas operatorit</h3>${hbars(byUser,"blu")}</div>
+      <div class="panelbox"><h3>Top artikujt (vlerë)</h3>${hbars(cntVal,"grn")}</div>
+      <div class="panelbox"><h3>Top artikujt (sasi)</h3>${
+        Object.keys(cnt).length?Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,q])=>`<div class="trow"><span>${esc(n)}</span><b>×${fmt(q)}</b></div>`).join(""):'<div class="empty" style="padding:12px">Asnjë e dhënë.</div>'}</div>
+    </div>`;
+}
+let magQ="",magMode="all",magSt="all";
+function refreshMagazine(){ document.getElementById("rep-body").innerHTML=repMagazine(); }
+function repMagazine(){
+  let list=companyProducts().filter(p=>!p.pafund);
+  if(magMode!=="all") list=list.filter(p=>p.mode===magMode);
+  if(magQ) list=list.filter(p=>p.emri.toLowerCase().includes(magQ.toLowerCase())||(p.kat||"").toLowerCase().includes(magQ.toLowerCase()));
+  if(magSt==="low") list=list.filter(p=>p.stok>0&&p.stok<=5);
+  if(magSt==="zero") list=list.filter(p=>p.stok<=0);
+  const vKosto=list.reduce((s,p)=>s+(p.kosto||0)*p.stok,0);
+  const vShitje=list.reduce((s,p)=>s+p.cmimi*p.stok,0);
+  return `
+    <div class="bar" style="margin-bottom:14px">
+      <input class="search" placeholder="🔍 Kërko…" value="${esc(magQ)}" oninput="magQ=this.value;refreshMagazine()">
+      <select style="width:auto" onchange="magMode=this.value;refreshMagazine()">
+        <option value="all" ${magMode==="all"?"selected":""}>Të gjitha ambientet</option>
+        <option value="bar" ${magMode==="bar"?"selected":""}>Bar</option>
+        <option value="market" ${magMode==="market"?"selected":""}>Market</option>
+        <option value="sherbim" ${magMode==="sherbim"?"selected":""}>Shërbime</option>
+      </select>
+      <select style="width:auto" onchange="magSt=this.value;refreshMagazine()">
+        <option value="all" ${magSt==="all"?"selected":""}>Çdo gjendje</option>
+        <option value="low" ${magSt==="low"?"selected":""}>Stok i ulët</option>
+        <option value="zero" ${magSt==="zero"?"selected":""}>Të mbaruar</option>
+      </select>
+    </div>
+    <div class="stats">
+      <div class="scard"><div class="l">Artikuj në listë</div><div class="v">${list.length}</div></div>
+      <div class="scard"><div class="l">Vlera me kosto</div><div class="v gold">${fmt(vKosto)} L</div></div>
+      <div class="scard"><div class="l">Vlera me çmim shitje</div><div class="v green">${fmt(vShitje)} L</div></div>
+      <div class="scard"><div class="l">Marzhi potencial</div><div class="v blue">${fmt(vShitje-vKosto)} L</div></div>
+    </div>
+    <div class="panelbox"><div style="overflow-x:auto"><table>
+      <tr><th>Artikulli</th><th>Kategoria</th><th>Stoku</th><th>Kosto</th><th>Çmimi</th><th>Vlera (kosto)</th><th>Gjendja</th><th></th></tr>
+      ${list.slice().sort((a,b)=>a.stok-b.stok).map(p=>{
+        const tag=p.stok<=0?'<span class="tag zero">Mbaruar</span>':p.stok<=5?'<span class="tag low">I ulët</span>':'<span class="tag ok">OK</span>';
+        return `<tr><td><b>${esc(p.emri)}</b></td><td>${esc(p.kat||"—")}</td>
+          <td><b>${fmt(p.stok)}</b> ${p.njesi}</td><td>${fmt(p.kosto||0)}</td><td>${fmt(p.cmimi)}</td>
+          <td>${fmt((p.kosto||0)*p.stok)} L</td><td>${tag}</td>
+          <td><button class="ico" title="Kartela" onclick="subtab='kartela';kartPid=${p.id};render()">📑</button></td></tr>`;
+      }).join("")}
+    </table></div></div>`;
+}
+function refreshKartela(){ document.getElementById("rep-body").innerHTML=repKartela(); }
+let kartQ="";
+function kartSearch(v){
+  kartQ=v;
+  const box=document.getElementById("kart-results"); if(!box) return;
+  const q=v.trim().toLowerCase();
+  if(!q){ box.style.display="none"; box.innerHTML=""; return; }
+  const list=companyProducts().filter(p=>!p.pafund&&(p.emri.toLowerCase().includes(q)||(p.kat||"").toLowerCase().includes(q)||String(p.barkod).includes(q))).slice(0,12);
+  box.innerHTML=list.length?list.map(p=>`<button onclick="kartPid=${p.id};kartQ='';refreshKartela()">
+      <b>${esc(p.emri)}</b><span>${esc(p.kat||"")} · ${fmt(p.stok)} ${p.njesi}</span></button>`).join("")
+    :'<div style="padding:10px;color:var(--ink2);font-size:13px">Asnjë artikull i gjetur.</div>';
+  box.style.display="block";
+}
+function repKartela(){
+  const p=companyProducts().find(x=>x.id===kartPid);
+  let body="";
+  if(p){
+    const moves=companyMoves().filter(m=>m.pid===p.id).sort((a,b)=>a.data.localeCompare(b.data));
+    let run=0;
+    const rows=moves.map(m=>{
+      run+=m.qty;
+      const tagCls=m.qty>=0?(m.tip==="Korrigjim"?"blu":"ok"):"zero";
+      return `<tr>
+        <td>${new Date(m.data).toLocaleString("sq-AL")}</td>
+        <td><span class="tag ${tagCls}">${esc(m.tip)}</span></td>
+        <td>${esc(m.ref||"—")}</td>
+        <td>${esc(m.pal||"—")}</td>
+        <td style="color:var(--ok);font-weight:700">${m.qty>0?"+"+fmt(m.qty):""}</td>
+        <td style="color:var(--bad);font-weight:700">${m.qty<0?fmt(m.qty):""}</td>
+        <td><b>${fmt(run)}</b></td>
+        <td style="color:var(--ink2)">${esc(m.user||"")}</td></tr>`;
+    }).join("");
+    const hyrje=moves.filter(m=>m.qty>0).reduce((s,m)=>s+m.qty,0);
+    const dalje=-moves.filter(m=>m.qty<0).reduce((s,m)=>s+m.qty,0);
+    body=`
+      <div class="stats">
+        <div class="scard"><div class="l">Hyrje gjithsej</div><div class="v green">+${fmt(hyrje)}</div></div>
+        <div class="scard"><div class="l">Dalje gjithsej</div><div class="v red">−${fmt(dalje)}</div></div>
+        <div class="scard"><div class="l">Gjendja sipas kartelës</div><div class="v">${fmt(run)} ${p.njesi}</div></div>
+        <div class="scard"><div class="l">Gjendja aktuale (stok)</div><div class="v gold">${fmt(p.stok)} ${p.njesi}</div></div>
+      </div>
+      <div class="panelbox"><div style="overflow-x:auto"><table>
+        <tr><th>Data</th><th>Lëvizja</th><th>Dokumenti</th><th>Klienti / Furnitori</th><th>Hyrje</th><th>Dalje</th><th>Gjendja</th><th>Op.</th></tr>
+        ${rows||'<tr><td colspan="8" class="empty">Asnjë lëvizje për këtë artikull.</td></tr>'}
+      </table></div></div>`;
+  } else body='<div class="empty">🔍 Kërko dhe zgjidh një artikull për të parë kartelën e tij.</div>';
+  return `
+    <div class="bar" style="margin-bottom:14px;align-items:flex-start">
+      <div style="position:relative;max-width:380px;flex:1">
+        <input placeholder="🔍 Kërko artikullin (emër, kategori, barkod)…" value="${esc(kartQ)}" oninput="kartSearch(this.value)" autocomplete="off">
+        <div class="srch-results" id="kart-results" style="display:none"></div>
+      </div>
+      ${p?`<div style="background:var(--panel2);border-radius:10px;padding:10px 16px;font-weight:800">📑 ${esc(p.emri)}</div>`:""}
+    </div>${body}`;
+}
+let shMode="all",shUser="all";
+function refreshShitjet(){ document.getElementById("rep-body").innerHTML=repShitjet(); }
+function repShitjet(){
+  let sales=salesInRange();
+  if(shMode!=="all") sales=sales.filter(s=>s.mode===shMode);
+  if(shUser!=="all") sales=sales.filter(s=>s.user===shUser);
+  const tot=sales.reduce((s,x)=>s+x.total,0);
+  const users=[...new Set(companySales().map(s=>s.user).filter(Boolean))];
+  return `
+    ${dateFilterBar("refreshShitjet")}
+    <div class="bar" style="margin-bottom:14px">
+      <select style="width:auto" onchange="shMode=this.value;refreshShitjet()">
+        <option value="all" ${shMode==="all"?"selected":""}>Çdo ambient</option>
+        ${["Bar","Market","Shërbime","Mobile"].map(m=>`<option ${shMode===m?"selected":""}>${m}</option>`).join("")}
+      </select>
+      <select style="width:auto" onchange="shUser=this.value;refreshShitjet()">
+        <option value="all" ${shUser==="all"?"selected":""}>Çdo operator</option>
+        ${users.map(u=>`<option ${shUser===u?"selected":""}>${esc(u)}</option>`).join("")}
+      </select>
+      <div style="margin-left:auto;font-weight:800">Totali: <span style="color:var(--accent)">${fmt(tot)} L</span> (${sales.length} kuponë)</div>
+      ${currentUser.roli==="admin"?`<button class="btn ghost sm" onclick="if(confirm('Të fshihen TË GJITHA shitjet?')){S.sales=S.sales.filter(s=>!inCompany(s));persist();refreshShitjet();}">🗑 Pastro</button>`:""}
+    </div>
+    <div class="panelbox"><div style="overflow-x:auto"><table>
+      <tr><th>#</th><th>Data/Ora</th><th>Ambienti</th><th>Tavolina</th><th>Op.</th><th>Artikuj</th><th>Mënyra</th><th>Totali</th><th></th></tr>
+      ${sales.slice().reverse().map(s=>`<tr>
+        <td>${s.nr}</td><td>${new Date(s.data).toLocaleString("sq-AL")}</td><td>${s.mode}</td><td>${esc(s.tableName||"—")}</td><td>${esc(s.user||"")}</td>
+        <td style="color:var(--ink2);max-width:280px">${s.items.map(i=>esc(i.emri)+" ×"+i.qty).join(", ")}</td>
+        <td>${s.menyra}</td><td><b>${fmt(s.total)} L</b></td>
+        <td><button class="ico" onclick="reprint('${s.id}')">🖨</button></td>
+      </tr>`).join("")||'<tr><td colspan="9" class="empty">Asnjë shitje në këtë filtër.</td></tr>'}
+    </table></div></div>`;
+}
+
+
+function repArka(){
+  const sessions=companyCashSessions().filter(c=>{
+    const d=(c.openedAt||"").slice(0,10); return d>=rNga&&d<=rDeri;
+  });
+  const cash=sessions.reduce((s,c)=>s+(c.cashSales||shiftSales(c).filter(x=>x.menyra==="Kesh").reduce((a,x)=>a+x.total,0)),0);
+  const card=sessions.reduce((s,c)=>s+(c.cardSales||shiftSales(c).filter(x=>x.menyra==="Kartë").reduce((a,x)=>a+x.total,0)),0);
+  const diff=sessions.filter(c=>c.diff!==undefined).reduce((s,c)=>s+(c.diff||0),0);
+  return `${dateFilterBar("refreshArka")}
+    <div class="stats">
+      <div class="scard"><div class="l">Turne</div><div class="v">${sessions.length}</div></div>
+      <div class="scard"><div class="l">Cash</div><div class="v green">${fmt(cash)} L</div></div>
+      <div class="scard"><div class="l">Kartë</div><div class="v blue">${fmt(card)} L</div></div>
+      <div class="scard"><div class="l">Diferenca arkë</div><div class="v ${diff<0?'red':'gold'}">${fmt(diff)} L</div></div>
+    </div>
+    <div class="panelbox"><div style="overflow-x:auto"><table>
+      <tr><th>#</th><th>Operator</th><th>Hapur</th><th>Mbyllur</th><th>Cash</th><th>Kartë</th><th>Pritet</th><th>Numëruar</th><th>Diferenca</th><th>Status</th></tr>
+      ${sessions.slice().reverse().map(c=>`<tr>
+        <td>${c.nr}</td><td>${esc(c.emri||c.user)}</td><td>${new Date(c.openedAt).toLocaleString("sq-AL")}</td>
+        <td>${c.closedAt?new Date(c.closedAt).toLocaleString("sq-AL"):"—"}</td>
+        <td>${fmt(c.cashSales||shiftSales(c).filter(x=>x.menyra==="Kesh").reduce((a,x)=>a+x.total,0))} L</td>
+        <td>${fmt(c.cardSales||shiftSales(c).filter(x=>x.menyra==="Kartë").reduce((a,x)=>a+x.total,0))} L</td>
+        <td>${c.expectedCash!==undefined?fmt(c.expectedCash)+" L":"—"}</td>
+        <td>${c.countedCash!==undefined?fmt(c.countedCash)+" L":"—"}</td>
+        <td style="font-weight:800;color:${(c.diff||0)<0?'var(--bad)':'var(--ok)'}">${c.diff!==undefined?fmt(c.diff)+" L":"—"}</td>
+        <td>${c.status==="open"?'<span class="tag ok">Hapur</span>':'<span class="tag gri">Mbyllur</span>'}</td>
+      </tr>`).join("")||'<tr><td colspan="10" class="empty">Asnjë turn në këtë periudhë.</td></tr>'}
+    </table></div></div>`;
+}
+function refreshArka(){ document.getElementById("rep-body").innerHTML=repArka(); }
+
+/* =================== PARTNERËT =================== */
+let partTip="klient", partQ="";
+function partnereLayout(){
+  if(subtab==="furnitor") partTip="furnitor"; else if(subtab==="klient"||!subtab) partTip="klient";
+  const kl=companyPartners().filter(p=>p.tip==="klient");
+  const fr=companyPartners().filter(p=>p.tip==="furnitor");
+  const list=(partTip==="klient"?kl:fr).filter(p=>!partQ||p.emri.toLowerCase().includes(partQ.toLowerCase())||(p.nipt||"").toLowerCase().includes(partQ.toLowerCase()));
+  const tag=partTip==="klient"?'<span class="tag blu">Klient</span>':'<span class="tag low">Furnitor</span>';
+  return `<div class="full">
+    <div class="subtabs">
+      <button class="${partTip==='klient'?'active':''}" onclick="subtab='klient';partQ='';render()">👤 Klientët (${kl.length})</button>
+      <button class="${partTip==='furnitor'?'active':''}" onclick="subtab='furnitor';partQ='';render()">🚚 Furnitorët (${fr.length})</button>
+    </div>
+    <div class="bar">
+      <h1>${partTip==="klient"?"👤 Klientët":"🚚 Furnitorët"}</h1>
+      <input class="search" placeholder="🔍 Kërko emër ose NIPT…" value="${esc(partQ)}" oninput="partQ=this.value;render()">
+      <button class="btn" onclick="openPartnerModal()">＋ ${partTip==="klient"?"Klient":"Furnitor"} i ri</button>
+    </div>
+    <div class="panelbox"><div style="overflow-x:auto"><table>
+      <tr><th>Emri</th><th>NIPT</th><th>Telefon</th><th>Adresa</th><th>${partTip==="klient"?"Fatura":"Blerje"}</th><th></th></tr>
+      ${list.map(p=>{
+        const nDok=partTip==="klient"
+          ? companyInvoices().filter(i=>i.klient&&i.klient.emri===p.emri).length
+          : companyPurchases().filter(x=>x.furnitorId===p.id).length;
+        return `<tr>
+        <td><b>${esc(p.emri)}</b> ${tag}</td>
+        <td>${esc(p.nipt||"—")}</td><td>${esc(p.tel||"—")}</td><td>${esc(p.adresa||"—")}</td>
+        <td>${nDok||"—"}</td>
+        <td style="white-space:nowrap">
+          <button class="ico" onclick="openPartnerModal(${p.id})">✏️</button>
+          <button class="ico del" onclick="if(confirm('Ta fshij?')){S.partners=S.partners.filter(x=>x.id!==${p.id});persist();render();}">🗑</button>
+        </td></tr>`;
+      }).join("")||`<tr><td colspan="6" class="empty">Asnjë ${partTip==="klient"?"klient":"furnitor"} ende.</td></tr>`}
+    </table></div></div>
+  </div>`;
+}
+function openPartnerModal(id){
+  const p=id?companyPartners().find(x=>x.id===id):null;
+  document.getElementById("m-partner-title").textContent=p?"Ndrysho partnerin":(partTip==="klient"?"Klient i ri":"Furnitor i ri");
+  document.getElementById("p-id").value=p?p.id:"";
+  document.getElementById("p-emri").value=p?p.emri:"";
+  document.getElementById("p-tip").value=p?p.tip:partTip;
+  document.getElementById("p-nipt").value=p?p.nipt||"":"";
+  document.getElementById("p-tel").value=p?p.tel||"":"";
+  document.getElementById("p-adresa").value=p?p.adresa||"":"";
+  openModal("m-partner");
+}
+function savePartner(){
+  const emri=document.getElementById("p-emri").value.trim();
+  if(!emri){ alert("Shkruaj emrin."); return; }
+  const id=document.getElementById("p-id").value;
+  const data={emri,tip:document.getElementById("p-tip").value,
+    nipt:document.getElementById("p-nipt").value.trim(),
+    tel:document.getElementById("p-tel").value.trim(),
+    adresa:document.getElementById("p-adresa").value.trim()};
+  if(id) Object.assign(companyPartners().find(x=>x.id==id),data);
+  else S.partners.push({id:(Math.max(0,...S.partners.map(p=>p.id||0))+1),companyId:companyId(),...data});
+  persist(); closeModal("m-partner"); render();
+}
+
+/* =================== NDËRMARRJET =================== */
+function companyCounts(id){
+  const f=x=>x.companyId==id;
+  return {
+    products:(S.products||[]).filter(f).length,
+    partners:(S.partners||[]).filter(f).length,
+    sales:(S.sales||[]).filter(f).length,
+    invoices:(S.invoices||[]).filter(f).length,
+    purchases:(S.purchases||[]).filter(f).length
+  };
+}
+function kompaniLayout(){
+  const comps=S.companies||[];
+  return `<div class="full">
+    <div class="bar"><h1>🏢 Ndërmarrjet / Klientët</h1>
+      <button class="btn" onclick="addCompanyPrompt()">＋ Ndërmarrje e re</button>
+    </div>
+    <div class="panelbox" style="margin-bottom:14px">
+      <h3>Si funksionon</h3>
+      <p style="font-size:13.5px;color:var(--ink2);line-height:1.55">Çdo ndërmarrje ka artikuj, klientë, furnitorë, fatura, blerje, arkë, tavolina dhe raporte të ndara. P.sh. <b>Coca Cola</b> dhe <b>Pepsi</b> nuk përzihen me njëra-tjetrën. Përdoruesve u caktohet se cilat ndërmarrje mund të shohin.</p>
+    </div>
+    <div class="stats">
+      ${comps.map(c=>{ const n=companyCounts(c.id); return `<div class="scard">
+        <div class="l">${c.id==companyId()?"Aktive tani":"Ndërmarrje"}</div>
+        <div class="v ${c.id==companyId()?"gold":""}" style="font-size:20px">${esc(c.emri)}</div>
+        <div style="font-size:12.5px;color:var(--ink2);margin-top:6px">NIPT: ${esc(c.nipt||"—")} · ${esc(c.adresa||"")}</div>
+        <div style="font-size:12.5px;color:var(--ink2);margin-top:8px">Artikuj: <b>${n.products}</b> · Partnerë: <b>${n.partners}</b> · Shitje: <b>${n.sales}</b> · Fatura: <b>${n.invoices}</b> · Blerje: <b>${n.purchases}</b></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn ghost sm" onclick="switchCompany(${c.id})">Kalo këtu</button>
+          <button class="btn ghost sm" onclick="editCompanyPrompt(${c.id})">Ndrysho</button>
+          <button class="btn ghost sm" onclick="copyProductsToCompany(${c.id})">Kopjo artikujt nga aktive</button>
+          <button class="btn ghost sm" onclick="deleteCompany(${c.id})" style="color:var(--bad)">Fshi</button>
+        </div>
+      </div>`;}).join("")}
+    </div>
+  </div>`;
+}
+function addCompanyPrompt(){
+  const emri=prompt("Emri i ndërmarrjes/klientit:", "Ndërmarrje e re"); if(!emri||!emri.trim()) return;
+  const nipt=prompt("NIPT / NUIS:", "")||"";
+  const adresa=prompt("Adresa:", "")||"";
+  const id=Math.max(0,...(S.companies||[]).map(c=>c.id||0))+1;
+  const settings={emri:emri.trim(), nipt:nipt.trim(), adresa:adresa.trim(), tel:"", tvsh:20, perfshire:"po"};
+  S.companies.push({id, emri:settings.emri, nipt:settings.nipt, adresa:settings.adresa, tel:"", settings});
+  const start=S.nextTable||Math.max(0,...S.tables.map(t=>t.id||0))+1;
+  for(let i=0;i<8;i++) S.tables.push({id:start+i, emri:"Tavolina "+(i+1), zona:"Salla", companyId:id});
+  S.nextTable=start+8;
+  // Ndërmarrja e re i jepet vetëm përdoruesit që e krijoi.
+  // Nuk u shtohet automatikisht adminëve të tjerë, që Coca Cola/Pepsi të mbeten të ndara.
+  const me=S.users.find(u=>currentUser && u.id===currentUser.id);
+  if(me){ me.companyIds=[...(me.companyIds||[]).map(Number), id].filter((v,i,a)=>a.indexOf(v)===i); currentUser=me; }
+  S.currentCompanyId=id; syncSettingsFromCompany(); persist(); buildNav(); setActiveNav(); render();
+}
+function editCompanyPrompt(id){
+  const c=companyById(id); if(!c) return;
+  const emri=prompt("Emri:", c.emri||""); if(!emri||!emri.trim()) return;
+  const nipt=prompt("NIPT / NUIS:", c.nipt||"")||"";
+  const adresa=prompt("Adresa:", c.adresa||"")||"";
+  c.emri=emri.trim(); c.nipt=nipt.trim(); c.adresa=adresa.trim();
+  c.settings={...(c.settings||{}), emri:c.emri, nipt:c.nipt, adresa:c.adresa};
+  if(id==companyId()) syncSettingsFromCompany();
+  persist(); buildNav(); render();
+}
+function copyProductsToCompany(targetId){
+  if(targetId==companyId()){ alert("Je tashmë në këtë ndërmarrje."); return; }
+  const target=companyById(targetId); if(!target) return;
+  if(!confirm("Të kopjohen artikujt nga ndërmarrja aktive te " + target.emri + "? Stoku do kalojë 0 për të mos ngatërruar magazinat.")) return;
+  let count=0;
+  for(const p of companyProducts()){
+    if((S.products||[]).some(x=>x.companyId==targetId && x.emri.toLowerCase()===p.emri.toLowerCase())) continue;
+    const np={...p, id:S.nextId++, companyId:targetId, stok:0};
+    S.products.push(np); count++;
+  }
+  persist(); alert("U kopjuan "+count+" artikuj."); render();
+}
+function deleteCompany(id){
+  if((S.companies||[]).length<=1){ alert("Duhet të mbetet të paktën një ndërmarrje."); return; }
+  const c=companyById(id); if(!c) return;
+  if(!confirm("Të fshihet ndërmarrja " + c.emri + " dhe të gjitha të dhënat e saj?")) return;
+  S.companies=S.companies.filter(x=>x.id!=id);
+  for(const arrName of ["products","sales","invoices","purchases","moves","partners","cashSessions","cashMoves","tables"]){ S[arrName]=S[arrName].filter(x=>x.companyId!=id); }
+  for(const u of S.users) u.companyIds=(u.companyIds||[]).filter(x=>x!=id);
+  if(companyId()==id) S.currentCompanyId=S.companies[0].id;
+  ensureCompanies(); persist(); buildNav(); setActiveNav(); render();
+}
+
+/* =================== PËRDORUESIT =================== */
+function perdoruesLayout(){
+  const rl={admin:"Admin",shites:"Shitës",magazinier:"Magazinier",custom:"I personalizuar"};
+  return `<div class="full">
+    <div class="bar"><h1>👥 Përdoruesit (${S.users.length})</h1>
+      <button class="btn" onclick="openUserModal()">＋ Përdorues i ri</button></div>
+    <div class="panelbox"><div style="overflow-x:auto"><table>
+      <tr><th>Emri</th><th>Username</th><th>Roli</th><th>Ndërmarrjet</th><th>Lejet</th><th></th></tr>
+      ${S.users.map(u=>`<tr>
+        <td><b>${esc(u.emri)}</b>${u.username===currentUser.username?' <span class="tag ok">ti</span>':''}</td>
+        <td>${esc(u.username)}</td>
+        <td><span class="tag ${u.roli==="admin"?"low":"blu"}">${rl[u.roli]||u.roli}</span></td>
+        <td style="color:var(--ink2);font-size:12.5px;max-width:260px">${(u.companyIds||[]).map(id=>(companyById(id)||{}).emri).filter(Boolean).join(", ")||"—"}</td>
+        <td style="color:var(--ink2);font-size:12.5px;max-width:340px">${u.roli==="admin"?"Të gjitha lejet":(u.lejet||[]).map(l=>(VIEWS.find(v=>v[0]===l)||["",l])[1]).join(", ")}</td>
+        <td style="white-space:nowrap">
+          <button class="ico" onclick="openUserModal(${u.id})">✏️</button>
+          <button class="ico del" onclick="delUser(${u.id})">🗑</button>
+        </td></tr>`).join("")}
+    </table></div></div>
+    <p style="margin-top:12px;font-size:13px;color:var(--ink2)">💡 Rolet e gatshme: <b>Admin</b> sheh gjithçka · <b>Shitësi</b> sheh vetëm arkat dhe faturat · <b>Magazinieri</b> sheh artikujt, inventarin, blerjet dhe raportet. Me rolin <b>"I personalizuar"</b> i zgjedh vetë lejet me kutiza.</p>
+  </div>`;
+}
+function permCheckboxes(checked){
+  document.getElementById("u-perms").innerHTML=VIEWS.filter(v=>v[0]!=="perdorues").map(v=>
+    `<label><input type="checkbox" value="${v[0]}" ${checked.includes(v[0])?"checked":""}>${v[1]}</label>`).join("")+
+    `<label style="opacity:.6"><input type="checkbox" value="perdorues" disabled ${checked.includes("perdorues")?"checked":""}>👥 Përdoruesit (vetëm Admin)</label>`;
+}
+function companyCheckboxes(checked){
+  const box=document.getElementById("u-companies"); if(!box) return;
+  const ids=(checked&&checked.length?checked:[companyId()]).map(Number);
+  box.innerHTML=(S.companies||[]).map(c=>`<label><input type="checkbox" value="${c.id}" ${ids.includes(c.id)?"checked":""}>🏢 ${esc(c.emri)}</label>`).join("");
+}
+function rolePreset(){
+  const r=document.getElementById("u-roli").value;
+  if(r!=="custom") permCheckboxes(ROLE_PRESETS[r]||[]);
+  // Roli Admin merr të gjitha lejet, por ndërmarrjet zgjidhen me kutiza.
+  // Nuk i japim automatikisht akses te të gjitha kompanitë.
+}
+function openUserModal(id){
+  const u=id?S.users.find(x=>x.id===id):null;
+  document.getElementById("m-user-title").textContent=u?"Ndrysho përdoruesin":"Përdorues i ri";
+  document.getElementById("u-id").value=u?u.id:"";
+  document.getElementById("u-emri").value=u?u.emri:"";
+  document.getElementById("u-username").value=u?u.username:"";
+  document.getElementById("u-pass").value=u?u.pass:"";
+  document.getElementById("u-roli").value=u?u.roli:"shites";
+  permCheckboxes(u?(u.roli==="admin"?ROLE_PRESETS.admin:(u.lejet||[])):ROLE_PRESETS.shites);
+  companyCheckboxes(u?(u.companyIds||[companyId()]):[companyId()]);
+  openModal("m-user");
+}
+function saveUser(){
+  const emri=document.getElementById("u-emri").value.trim();
+  const username=document.getElementById("u-username").value.trim();
+  const pass=document.getElementById("u-pass").value;
+  const roli=document.getElementById("u-roli").value;
+  if(!emri||!username||!pass){ alert("Plotëso emrin, username dhe fjalëkalimin."); return; }
+  const id=document.getElementById("u-id").value;
+  if(S.users.some(u=>u.username===username&&u.id!=id)){ alert("Ky username ekziston."); return; }
+  let lejet=[...document.querySelectorAll("#u-perms input:checked")].map(c=>c.value);
+  let companyIds=[...document.querySelectorAll("#u-companies input:checked")].map(c=>parseInt(c.value,10)).filter(Boolean);
+  if(roli==="admin"){
+    // Admin = të gjitha lejet brenda ndërmarrjeve që i caktohen.
+    // Nuk do të thotë akses automatik te të gjitha ndërmarrjet.
+    lejet=ROLE_PRESETS.admin.slice();
+  } else lejet=lejet.filter(l=>l!=="perdorues");
+  if(!companyIds.length){ alert("Zgjidh të paktën një ndërmarrje për këtë përdorues."); return; }
+  if(id){
+    const u=S.users.find(x=>x.id==id);
+    if(u.roli==="admin"&&roli!=="admin"&&S.users.filter(x=>x.roli==="admin").length===1){ alert("Duhet të mbetet të paktën një admin."); return; }
+    Object.assign(u,{emri,username,pass,roli,lejet,companyIds});
+    if(currentUser.id==id){
+      currentUser=u;
+      const allowed=allowedCompaniesForUser(currentUser);
+      if(!allowed.some(c=>c.id==companyId()) && allowed[0]) S.currentCompanyId=allowed[0].id;
+      syncSettingsFromCompany(); buildNav();
+      if(!can(view)){ view=VIEWS.find(v=>can(v[0]))?.[0]||"bar"; }
+      setActiveNav();
+    }
+  } else S.users.push({id:(Math.max(0,...S.users.map(u=>u.id))+1),emri,username,pass,roli,lejet,companyIds});
+  persist(); closeModal("m-user"); render();
+}
+function delUser(id){
+  const u=S.users.find(x=>x.id===id);
+  if(u.username===currentUser.username){ alert("Nuk mund të fshish veten."); return; }
+  if(u.roli==="admin"&&S.users.filter(x=>x.roli==="admin").length===1){ alert("Duhet të mbetet të paktën një admin."); return; }
+  if(!confirm("Ta fshij përdoruesin "+u.emri+"?")) return;
+  S.users=S.users.filter(x=>x.id!==id); persist(); render();
+}
+
+/* =================== CILËSIMET =================== */
+function openSettings(){
+  syncSettingsFromCompany();
+  const st=S.settings;
+  document.getElementById("set-emri").value=st.emri;
+  document.getElementById("set-nipt").value=st.nipt;
+  document.getElementById("set-tel").value=st.tel;
+  document.getElementById("set-adresa").value=st.adresa;
+  document.getElementById("set-tvsh").value=st.tvsh;
+  document.getElementById("set-perfshire").value=st.perfshire;
+  openModal("m-set");
+}
+function saveSettings(){
+  S.settings={
+    emri:document.getElementById("set-emri").value.trim()||"Biznesi Im",
+    nipt:document.getElementById("set-nipt").value.trim(),
+    tel:document.getElementById("set-tel").value.trim(),
+    adresa:document.getElementById("set-adresa").value.trim(),
+    tvsh:parseFloat(document.getElementById("set-tvsh").value)||0,
+    perfshire:document.getElementById("set-perfshire").value
+  };
+  const c=currentCompany(); if(c){ c.settings={...S.settings}; c.emri=S.settings.emri; c.nipt=S.settings.nipt; c.adresa=S.settings.adresa; c.tel=S.settings.tel; }
+  persist(); closeModal("m-set"); buildNav(); render();
+}
+
+/* =================== MODALS & NISJA =================== */
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll(".modal-bg").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("open"); }));
+
+(async function(){
+  await loadData();
+  migrate();
+  document.getElementById("lg-user").focus();
+})();
+</script>
+</body>
+</html>
